@@ -227,8 +227,9 @@ const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%1
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="4";
+const VER="5";
 const VERSIONS=[
+ {v:"5",items:["Fixed: the start date you pick is now always your first run, even if it's not one of your usual days","Clearer start question"]},
  {v:"4",items:["Pick the days you're free and the app plans every run","New Calendar tab","Run early or late and the plan moves to fit","This update screen and version history"]},
  {v:"3",items:["Live route map while you run","Every run saves its route","Strava reminder before each run","Updates install by themselves"]},
  {v:"2",items:["Custom runs: just run, or set your own intervals","5 second countdown before every run","Delete runs from History"]},
@@ -267,9 +268,12 @@ function schedule(){
   const days=DB.sched.days,ran=ranDates(),last=ran[ran.length-1];
   const perWeek={};ran.forEach(d=>{const k=wkStart(d);perWeek[k]=(perWeek[k]||0)+1});
   let d=[DB.sched.start||todayStr(),todayStr(),last?plus(last,2):"0"].sort().pop();
+  // The start date you pick is your first run, even if it's not one of your usual days
+  let forced=DB.sched.start&&d===DB.sched.start&&d>=todayStr()&&!(last&&last>=DB.sched.start);
   const out=[];
   for(const r of ALL.filter(r=>!DB.done[r.key])){
-    let guard=0;while(guard++<400&&!(days.includes(dow(d))&&(perWeek[wkStart(d)]||0)<3))d=plus(d,1);
+    let guard=0;while(!forced&&guard++<400&&!(days.includes(dow(d))&&(perWeek[wkStart(d)]||0)<3))d=plus(d,1);
+    forced=false;
     out.push({r,date:d});perWeek[wkStart(d)]=(perWeek[wkStart(d)]||0)+1;d=plus(d,2);
   }
   return out;
@@ -397,11 +401,13 @@ function obRender(){
     <button class="primary" data-ob="next" ${n<2?"disabled style='opacity:.4'":""}>Next</button>`}
   else if(OB.step===1){h+=`<h1>What time do you usually run?</h1><p class="soft" style="margin:0">Roughly is fine. It shows on your calendar.</p><input type="time" id="obTime" value="${esc(OB.time)}"><button class="primary" data-ob="next">Next</button>`}
   else if(OB.step===2){const t=todayStr(),tm=plus(t,1);
-    h+=`<h1>When do you want to start?</h1><p class="soft" style="margin:0">Your next run is Week ${nextRun()?nextRun().w:11}, Run ${nextRun()?nextRun().n:3}.</p>
+    h+=`<h1>When's your first run?</h1><p class="soft" style="margin:0">Your next run is Week ${nextRun()?nextRun().w:11}, Run ${nextRun()?nextRun().n:3}.</p>
     <div class="row"><button data-obstart="${t}" class="${OB.start===t?"primary":""}" style="margin:0">Today</button><button data-obstart="${tm}" class="${OB.start===tm?"primary":""}" style="margin:0">Tomorrow</button></div>
     <input type="date" id="obStart" value="${esc(OB.start)}" min="${t}"><button class="primary" data-ob="next">Next</button>`}
   else{const prev=DB.sched;DB.sched={days:OB.days,time:OB.time,start:OB.start};const sch=schedule();DB.sched=prev;
-    h+=`<h1>You're all set</h1><p class="soft" style="margin:0">Your next runs:</p><ul class="news">${sch.slice(0,3).map(x=>`<li><b>${esc(nice(x.date))}</b>, ${esc(time12(OB.time))}: Week ${x.r.w}, Run ${x.r.n}</li>`).join("")}</ul>
+    const ran=ranDates(),lr=ran[ran.length-1];
+    const why=sch[0]&&sch[0].date!==OB.start&&lr&&plus(lr,2)>OB.start?`<p class="soft" style="margin:0">You ran on ${esc(DAYN[dow(lr)]+" "+dd(lr))}, so your first run waits for a rest day.</p>`:"";
+    h+=`<h1>You're all set</h1>${why}<p class="soft" style="margin:0">Your next runs:</p><ul class="news">${sch.slice(0,3).map(x=>`<li><b>${esc(nice(x.date))}</b>, ${esc(time12(OB.time))}: Week ${x.r.w}, Run ${x.r.n}</li>`).join("")}</ul>
     ${sch.length?`<p class="soft" style="margin:0">If nothing changes you'll finish on ${esc(DAYN[dow(sch[sch.length-1].date)]+" "+dd(sch[sch.length-1].date))}.</p>`:""}
     <button class="primary" data-ob="save">Save my plan</button>`}
   $("obIn").innerHTML=h+back;
