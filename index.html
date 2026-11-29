@@ -146,7 +146,7 @@ input[type=date]{font-size:28px}
   <button data-tab="history">History</button>
 </nav>
 
-<div class="over" id="updOver"><div class="in" style="text-align:center"><div class="spin"></div><h1 id="updTitle">Updating</h1><p class="soft" id="updTxt">Getting the newest version of the app.</p></div></div>
+<div class="over" id="updOver"><div class="in" style="text-align:center"><div class="spin" id="updSpin"></div><h1 id="updTitle">Updating</h1><p class="soft" id="updTxt">Getting the newest version of the app.</p><div class="bar" style="height:12px"><i id="updBar" style="width:0"></i></div></div></div>
 <div class="over" id="newsOver"><div class="in" id="newsIn"></div></div>
 <div class="over" id="obOver"><div class="in" id="obIn"></div></div>
 <div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
@@ -197,21 +197,34 @@ input[type=date]{font-size:28px}
 <script>
 {
 // ---------- Plan ----------
-// Numbers are miles of running, "w90" is a 90 second walk.
+// Steps: a number is miles of running, "w90" a 90 second walk, "t180" a 180 second run, "s4" four 15 second strides.
+// Every session is no more than 10% longer than your longest so far, and no week grows more than 30%.
+const TYPES={
+ "Walk run":"Run and walk blocks by distance.",
+ "Pyramid":"Run blocks build up, then come back down.",
+ "Time intervals":"Run and walk by the clock, not distance.",
+ "Long run":"Your longest run of the week. Slow and steady.",
+ "Easy + strides":"Easy run, then 4 short quick bursts to wake your legs up.",
+ "Recovery":"Extra easy. It should feel almost too slow.",
+ "5K":"The big one. Non stop, easy pace, all the way."};
 const PLAN=[
- {w:3,start:"2026-11-30",runs:[[.4,"w90",.4,"w90",.3],[.5,"w90",.5],[.4,"w60",.4,"w60",.4]]},
- {w:4,start:"2026-12-07",runs:[[.6,"w90",.4,"w90",.3],[.6,"w90",.6],[.6,"w90",.4,"w60",.4]]},
- {w:5,start:"2026-12-14",light:true,runs:[[.4,"w60",.4,"w60",.4],[.6,"w90",.6],[.7,"w90",.6]]},
- {w:6,start:"2026-12-21",runs:[[.8,"w90",.4,"w60",.3],[.8,"w90",.6],[.8,"w60",.8]]},
- {w:7,start:"2026-12-28",runs:[[1,"w90",.75],[1,"w90",.6],[1,"w60",.9]]},
- {w:8,start:"2027-01-04",runs:[[1.2,"w60",.85],[1.4,"w60",.4],[1.4,"w60",.8]]},
- {w:9,start:"2027-01-11",runs:[[1.6,"w60",.8],[2],[2,"w60",.6]]},
- {w:10,start:"2027-01-18",runs:[[2.2,"w60",.6],[2.2],[2.5,"w60",.5]]},
- {w:11,start:"2027-01-25",runs:[[2.5],[2],[3.1]]}
+ {w:3,runs:[{"t":"Walk run","s":[0.4,"w90",0.4,"w90",0.3]},{"t":"Time intervals","s":["t180","w90","t180","w90","t180","w90","t180"]},{"t":"Long run","s":[0.4,"w60",0.4,"w60",0.4]}]},
+ {w:4,runs:[{"t":"Pyramid","s":[0.2,"w60",0.4,"w60",0.5,"w60",0.2]},{"t":"Time intervals","s":["t240","w90","t240","w90","t240"]},{"t":"Long run","s":[0.6,"w90",0.4,"w60",0.4]}]},
+ {w:5,light:true,runs:[{"t":"Walk run","s":[0.4,"w60",0.4,"w60",0.4]},{"t":"Recovery","s":["t120","w60","t120","w60","t120","w60","t120","w60","t120","w60","t120"]},{"t":"Long run","s":[0.7,"w90",0.6]}]},
+ {w:6,runs:[{"t":"Walk run","s":[0.8,"w90",0.4,"w60",0.3]},{"t":"Easy + strides","s":[0.8,"w90",0.4,"s4"]},{"t":"Long run","s":[0.8,"w60",0.8]}]},
+ {w:7,runs:[{"t":"Pyramid","s":[0.4,"w60",0.6,"w60",0.45,"w60",0.3]},{"t":"Time intervals","s":["t360","w60","t360","w60","t360"]},{"t":"Long run","s":[1.0,"w60",0.9]}]},
+ {w:8,runs:[{"t":"Walk run","s":[1.2,"w60",0.85]},{"t":"Easy + strides","s":[1.4,"s4"]},{"t":"Long run","s":[1.4,"w60",0.8]}]},
+ {w:9,runs:[{"t":"Walk run","s":[1.6,"w60",0.8]},{"t":"Time intervals","s":["t600","w60","t600"]},{"t":"Long run","s":[2.0,"w60",0.6]}]},
+ {w:10,runs:[{"t":"Walk run","s":[2.2,"w60",0.6]},{"t":"Recovery","s":[1.5]},{"t":"Long run","s":[2.5,"w60",0.5]}]},
+ {w:11,runs:[{"t":"Easy + strides","s":[2.5,"s4"]},{"t":"Recovery","s":[1.5]},{"t":"5K","s":[3.1]}]}
 ];
-const ALL=[];PLAN.forEach(wk=>wk.runs.forEach((st,i)=>ALL.push({w:wk.w,n:i+1,key:wk.w+"-"+(i+1),raw:st,light:!!wk.light})));
+const ALL=[];PLAN.forEach(wk=>wk.runs.forEach((o,i)=>ALL.push({w:wk.w,n:i+1,key:wk.w+"-"+(i+1),raw:o.s,type:o.t,light:!!wk.light})));
 const byKey=k=>ALL.find(r=>r.key===k);
 const runMiles=st=>Math.round(st.filter(x=>typeof x==="number").reduce((a,b)=>a+b,0)*100)/100;
+const runSecs=st=>st.filter(x=>typeof x==="string"&&x[0]==="t").reduce((a,x)=>a+ +x.slice(1),0);
+// Big number for a session: miles if it's by distance, minutes if it's by time
+const amount=st=>{const m=runMiles(st),t=runSecs(st);return m?{n:f2(m),u:"mi running"+(st.some(x=>typeof x==="string"&&x[0]==="s")?" + strides":"")}:{n:String(Math.round(t/60)),u:"min running"}};
+const amountTxt=st=>{const a=amount(st);return a.n+" "+(a.u.startsWith("min")?"min":"mi")};
 const f2=m=>(Math.round(m*100)/100).toString();
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const dd=s=>{const d=new Date(s.length===10?s+"T12:00:00":s);return d.getDate()+" "+MON[d.getMonth()]};
@@ -227,8 +240,9 @@ const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%1
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="5";
+const VER="6";
 const VERSIONS=[
+ {v:"6",items:["New session types: walk runs, pyramids, time intervals, long runs, strides and recovery runs","2 rest days after every long run","Every session still follows the 10% safety rule","The update screen now stays up so you can see it working"]},
  {v:"5",items:["Fixed: the start date you pick is now always your first run, even if it's not one of your usual days","Clearer start question"]},
  {v:"4",items:["Pick the days you're free and the app plans every run","New Calendar tab","Run early or late and the plan moves to fit","This update screen and version history"]},
  {v:"3",items:["Live route map while you run","Every run saves its route","Strava reminder before each run","Updates install by themselves"]},
@@ -242,11 +256,13 @@ function leaflet(){if(window.L)return Promise.resolve(window.L);
 const tiles=L=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"});
 function buildSteps(raw){
   const s=[{type:"walk",sec:300,label:"warm up"}];
-  raw.forEach(x=>typeof x==="number"?s.push({type:"run",mi:x}):s.push({type:"walk",sec:+x.slice(1),label:"walk"}));
+  raw.forEach(x=>{if(typeof x==="number")s.push({type:"run",mi:x});else if(x[0]==="w")s.push({type:"walk",sec:+x.slice(1),label:"walk"});
+    else if(x[0]==="t")s.push({type:"run",sec:+x.slice(1)});
+    else if(x[0]==="s"){const n=+x.slice(1);s.push({type:"walk",sec:60,label:"walk"});for(let i=0;i<n;i++){s.push({type:"run",sec:15,stride:true});if(i<n-1)s.push({type:"walk",sec:45,label:"walk"})}}});
   s.push({type:"walk",sec:300,label:"cool down"});return s;
 }
-const kindOf=raw=>{const n=raw.filter(x=>typeof x==="number").length;return n===1?"Easy run, no walking":"Walk run, "+n+" runs"};
-const stepWord=s=>s.type==="free"?"run":s.type==="run"?(s.mi?f2(s.mi)+" mi run":clock(s.sec)+" run"):(s.label==="walk"?clock(s.sec)+" walk":"5 min "+s.label+" walk");
+const typeOf=k=>{const r=byKey(k);return r?r.type:""};
+const stepWord=s=>s.type==="free"?"run":s.stride?"15s stride":s.type==="run"?(s.mi?f2(s.mi)+" mi run":clock(s.sec)+" run"):(s.label==="walk"?clock(s.sec)+" walk":"5 min "+s.label+" walk");
 function buildCustom(c){
   const s=[];if(c.wu)s.push({type:"walk",sec:300,label:"warm up"});
   for(let i=0;i<c.reps;i++){s.push(c.unit==="mi"?{type:"run",mi:c.run}:{type:"run",sec:Math.round(c.run*60)});if(i<c.reps-1&&c.walk>0)s.push({type:"walk",sec:c.walk,label:"walk"})}
@@ -267,14 +283,16 @@ function schedule(){
   if(!DB.sched||!DB.sched.days||!DB.sched.days.length)return [];
   const days=DB.sched.days,ran=ranDates(),last=ran[ran.length-1];
   const perWeek={};ran.forEach(d=>{const k=wkStart(d);perWeek[k]=(perWeek[k]||0)+1});
-  let d=[DB.sched.start||todayStr(),todayStr(),last?plus(last,2):"0"].sort().pop();
+  const lastKey=Object.keys(DB.done).filter(k=>DB.done[k]===last).pop();
+  const gapAfter=k=>byKey(k)&&byKey(k).type==="Long run"?3:2; // 2 rest days after a long run, 1 after anything else
+  let d=[DB.sched.start||todayStr(),todayStr(),last?plus(last,lastKey?gapAfter(lastKey):2):"0"].sort().pop();
   // The start date you pick is your first run, even if it's not one of your usual days
   let forced=DB.sched.start&&d===DB.sched.start&&d>=todayStr()&&!(last&&last>=DB.sched.start);
   const out=[];
   for(const r of ALL.filter(r=>!DB.done[r.key])){
     let guard=0;while(!forced&&guard++<400&&!(days.includes(dow(d))&&(perWeek[wkStart(d)]||0)<3))d=plus(d,1);
     forced=false;
-    out.push({r,date:d});perWeek[wkStart(d)]=(perWeek[wkStart(d)]||0)+1;d=plus(d,2);
+    out.push({r,date:d});perWeek[wkStart(d)]=(perWeek[wkStart(d)]||0)+1;d=plus(d,gapAfter(r.key));
   }
   return out;
 }
@@ -283,6 +301,7 @@ function schedule(){
 let tab="today";
 function stepsOf(steps){return `<ol class="steps">`+steps.map(s=>s.type==="free"
   ?`<li class="run"><b>Free</b><span>Run as long as you like<br><span class="soft" style="font-size:14px">Tap End when you're done</span></span></li>`
+  :s.stride?`<li class="run"><b>15s</b><span>Stride<br><span class="soft" style="font-size:14px">Quick but relaxed, not a sprint</span></span></li>`
   :s.type==="run"
   ?`<li class="run"><b>${s.mi?f2(s.mi)+" mi":clock(s.sec)}</b><span>Run<br><span class="soft" style="font-size:14px">Easy, chatty pace</span></span></li>`
   :`<li class="walk"><b>${s.label==="walk"?(s.sec<120?s.sec+"s":clock(s.sec)):"5 min"}</b><span>${s.label==="walk"?"Walk":"Walk to "+s.label}</span></li>`).join("")+`</ol>`}
@@ -297,8 +316,8 @@ function today(){
   const ran=ranDates();const lastRan=ran[ran.length-1];
   h+=`<div class="card" style="margin-top:16px"><div class="tag">NEXT · WEEK ${nx.w} · RUN ${nx.n}</div>
   ${when?`<div class="when">${esc(nice(when))}${DB.sched.time?", "+esc(time12(DB.sched.time)):""}</div>`:""}
-  <div class="big" style="margin-top:6px">${f2(runMiles(nx.raw))}<small>mi running</small></div>
-  <div class="soft">${kindOf(nx.raw)}${nx.light?" · easier week":""}${nx.key==="11-3"?" · your 5K":""}</div>
+  <div class="big" style="margin-top:6px">${amount(nx.raw).n}<small>${amount(nx.raw).u}</small></div>
+  <div style="font-weight:600;margin-top:4px">${esc(nx.type)}${nx.light?" · easier week":""}</div><div class="soft">${esc(TYPES[nx.type]||"")}</div>
   ${stepsList(nx.raw)}
   <button class="primary" data-start="${nx.key}">${!when||isToday?"Start run":"Start early"}</button></div>`;
   if(lastRan===todayStr())h+=`<p class="soft" style="margin-top:14px">You ran today. Rest tomorrow.</p>`;
@@ -310,10 +329,10 @@ function today(){
 function plan(){
   const nx=nextRun();const when={};schedule().forEach(x=>when[x.r.key]=x.date);
   return `<h1>Plan</h1><p class="soft" style="margin:0 0 6px">Tap any run to preview it. Weeks 1 and 2 were done in Runna.</p>`+PLAN.map(wk=>{
-    const tot=wk.runs.reduce((a,s)=>a+runMiles(s),0);
-    return `<div class="week"><h2 class="wk-h" style="margin:18px 0 4px"><b>Week ${wk.w}${wk.light?" · easier":""}</b><span class="soft" style="font:400 14px Barlow">${f2(tot)} mi running</span></h2>`+
-    wk.runs.map((s,i)=>{const k=wk.w+"-"+(i+1);const d=DB.done[k];
-      return `<button class="runbtn${nx&&nx.key===k?" next":""}" data-preview="${k}"><span><span class="t">Run ${i+1}: ${f2(runMiles(s))} mi</span><br><span class="s">${d?"Done "+esc(dd(d)):when[k]?esc(nice(when[k])):kindOf(s)}</span></span><span class="chip${d?" done":""}">${d?"Done":nx&&nx.key===k?"Next":"Preview"}</span></button>`}).join("")+`</div>`}).join("");
+    const tot=wk.runs.length;
+    return `<div class="week"><h2 class="wk-h" style="margin:18px 0 4px"><b>Week ${wk.w}${wk.light?" · easier":""}</b><span class="soft" style="font:400 14px Barlow">${tot} runs</span></h2>`+
+    wk.runs.map((o,i)=>{const s=o.s;const k=wk.w+"-"+(i+1);const d=DB.done[k];
+      return `<button class="runbtn${nx&&nx.key===k?" next":""}" data-preview="${k}"><span><span class="t">${esc(o.t)}: ${amountTxt(s)}</span><br><span class="s">${d?"Done "+esc(dd(d)):when[k]?esc(nice(when[k])):"Run "+(i+1)}</span></span><span class="chip${d?" done":""}">${d?"Done":nx&&nx.key===k?"Next":"Preview"}</span></button>`}).join("")+`</div>`}).join("");
 }
 let calM=null,calSel=null;
 function calendar(){
@@ -333,7 +352,7 @@ function calendar(){
   h+=`</div><div class="legend"><span><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--volt);display:inline-block"></i>Planned</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block"></i>Done</span></div>`;
   h+=`<h2>${esc(DAYL[dow(calSel)]+" "+dd(calSel))}</h2>`;
   const items=[];(done[calSel]||[]).forEach(x=>items.push(`<div class="card" style="margin-top:6px"><b>${esc(x.name)}</b><div class="soft">Done</div></div>`));
-  (sch[calSel]||[]).forEach(r=>items.push(`<button class="runbtn next" data-preview="${r.key}"><span><span class="t">Week ${r.w}, Run ${r.n}: ${f2(runMiles(r.raw))} mi</span><br><span class="s">${kindOf(r.raw)}${DB.sched.time?" · "+esc(time12(DB.sched.time)):""}</span></span><span class="chip">${calSel===t?"Start":"Preview"}</span></button>`));
+  (sch[calSel]||[]).forEach(r=>items.push(`<button class="runbtn next" data-preview="${r.key}"><span><span class="t">${esc(r.type)}: ${amountTxt(r.raw)}</span><br><span class="s">Week ${r.w}, Run ${r.n}${DB.sched.time?" · "+esc(time12(DB.sched.time)):""}</span></span><span class="chip">${calSel===t?"Start":"Preview"}</span></button>`));
   h+=items.length?items.join(""):`<p class="soft">Rest day.</p>`;
   if(DB.sched)h+=`<button id="obBtn" style="width:100%;margin-top:18px">Change my run days</button>`;
   return h;
@@ -357,8 +376,8 @@ function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function openPreview(k){
   const r=byKey(k);const d=DB.done[k];
-  $("sheetBody").innerHTML=`<div class="tag">WEEK ${r.w} · RUN ${r.n}</div><div class="big" style="margin-top:6px">${f2(runMiles(r.raw))}<small>mi running</small></div>
-  <div class="soft">${kindOf(r.raw)}${d?" · done "+esc(dd(d)):""}</div>${stepsList(r.raw)}
+  $("sheetBody").innerHTML=`<div class="tag">WEEK ${r.w} · RUN ${r.n}</div><div class="big" style="margin-top:6px">${amount(r.raw).n}<small>${amount(r.raw).u}</small></div>
+  <div style="font-weight:600;margin-top:4px">${esc(r.type)}${d?" · done "+esc(dd(d)):""}</div><div class="soft">${esc(TYPES[r.type]||"")}</div>${stepsList(r.raw)}
   <button class="primary" data-start="${k}">Start this run</button>
   <div class="row" style="margin-top:10px"><button data-tick="${k}">${d?"Mark not done":"Mark done without tracking"}</button><button data-close>Close</button></div>`;
   $("sheet").classList.add("open");
@@ -376,7 +395,9 @@ function openHist(i){
   if(r.route&&r.route.length>1)leaflet().then(L=>{const el=$("hmap");if(!el)return;const m=L.map(el,{zoomControl:false});tiles(L).addTo(m);
     const pl=L.polyline(r.route,{color:"#d84a2f",weight:5}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[20,20]})}).catch(()=>{const el=$("hmap");if(el)el.textContent=""});
 }
-function showUpdating(title,txt){$("updTitle").textContent=title;$("updTxt").textContent=txt;$("updOver").classList.add("open")}
+function showUpdating(title,txt){$("updTitle").textContent=title;$("updTxt").textContent=txt;$("updOver").classList.add("open");$("updBar").style.transition="none";$("updBar").style.width="0";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{$("updBar").style.transition="width 2.6s ease-out";$("updBar").style.width="100%"}))}
+function updateThenReload(txt){showUpdating("Updating",txt);setTimeout(()=>{$("updTitle").textContent="Update installed";$("updTxt").textContent="Opening the new version.";$("updSpin").style.visibility="hidden"},2700);setTimeout(()=>location.reload(),3900)}
 function showNews(){
   const v=VERSIONS[0];
   $("newsIn").innerHTML=`<div class="tag">UPDATED</div><h1>Version ${v.v} is ready</h1><p class="soft" style="margin:0">The update worked. Here's what's new:</p>
@@ -395,7 +416,7 @@ function obRender(){
   const back=OB.step>0?`<button class="textbtn" data-ob="back">Back</button>`:`<button class="textbtn" data-ob="close">${DB.sched?"Cancel":"Not now"}</button>`;
   let h=dots;
   if(OB.step===0){const n=OB.days.length;
-    h+=`<h1>Which days can you run?</h1><p class="soft" style="margin:0">Pick every day you're usually free. The app picks 3 runs a week from these, never 2 days in a row.</p>
+    h+=`<h1>Which days can you run?</h1><p class="soft" style="margin:0">Pick every day you're usually free. The app picks 3 runs a week from these, with at least 1 rest day between runs and 2 after a long run.</p>
     <div class="days">${[1,2,3,4,5,6,0].map(d=>`<button data-obday="${d}" class="${OB.days.includes(d)?"on":""}" aria-pressed="${OB.days.includes(d)}">${DAYN[d]}</button>`).join("")}</div>
     <p class="soft" style="margin:0">${n<2?"Pick at least 2 days.":n===2?"With 2 days a week the plan takes a bit longer. That's fine.":n+" days picked."}</p>
     <button class="primary" data-ob="next" ${n<2?"disabled style='opacity:.4'":""}>Next</button>`}
@@ -537,7 +558,7 @@ document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState
 function elapsed(){return S.counting?0:S.acc+(S.paused?0:Date.now()-S.t0)}
 function dist(){ // if GPS never worked, estimate run distance from time and pace
   return S.gpsDist||Date.now()-S.started<60000?S.dist:S.estDist}
-function start(k){const r=byKey(k);launch({key:k,r,title:"Week "+r.w+", Run "+r.n,steps:buildSteps(r.raw)})}
+function start(k){const r=byKey(k);launch({key:k,r,title:r.type+" · W"+r.w+" R"+r.n,steps:buildSteps(r.raw)})}
 function startCustom(free){const label=free?"Free run":"Custom intervals";launch({key:"custom",r:null,title:label,label,steps:free?[{type:"free"}]:buildCustom(DB.custom)})}
 let countT=null;
 function launch(o){
@@ -568,6 +589,7 @@ function begin(){
 }
 function announce(){const s=S.steps[S.i];
   let t=s.type==="free"?"Go. Run at an easy pace. Say finish or tap End when you're done."
+   :s.stride?"Stride for 15 seconds. Quick but relaxed."
    :s.type==="run"?(s.mi?"Run "+spokenMi(s.mi):"Run for "+spokenSec(s.sec))+" at an easy pace."
    :s.label==="warm up"?"Walk for 5 minutes to warm up.":s.label==="cool down"?"Great work. Walk 5 minutes to cool down.":"Walk for "+spokenSec(s.sec)+".";
   say(t);buzz(s.type==="walk"?[500]:[300,150,300]);
@@ -579,8 +601,8 @@ function update(){
   let frac=0,leftTxt,lbl;
   if(s.type==="free"){leftTxt=D.toFixed(2);lbl="miles"}
   else if(s.sec){const left=s.sec-(e-S.stepT);frac=1-left/s.sec;leftTxt=clock(left);
-    lbl=s.type==="run"?"of running left":s.label==="walk"?"of walking left":"left of "+s.label;
-    if(s.type==="walk"&&left<=10&&n&&n.type==="run"&&!S.cues[S.i+"r"]){S.cues[S.i+"r"]=1;say("10 seconds. Get ready to run.")}
+    lbl=s.stride?"of stride left":s.type==="run"?"of running left":s.label==="walk"?"of walking left":"left of "+s.label;
+    if(s.type==="walk"&&left<=10&&n&&n.type==="run"&&!S.cues[S.i+"r"]){S.cues[S.i+"r"]=1;say(n.stride?"10 seconds. Get ready to stride.":"10 seconds. Get ready to run.")}
     if(s.type==="run"&&s.sec>=120&&frac>=.5&&!S.cues[S.i+"h"]){S.cues[S.i+"h"]=1;say("Halfway.")}
     if(left<=0&&!S.counting)return advance()}
   else{const done=D-S.stepD,left=Math.max(0,s.mi-done);frac=done/s.mi;leftTxt=left.toFixed(2);lbl="miles left to run";
@@ -588,7 +610,7 @@ function update(){
     if(left<=0.001&&!S.counting)return advance()}
   const isRun=s.type!=="walk";
   $("run").classList.toggle("isrun",isRun);$("run").classList.toggle("iswalk",!isRun);
-  $("rMode").textContent=isRun?"RUN":"WALK";$("rLeft").textContent=leftTxt;$("rLbl").textContent=lbl;
+  $("rMode").textContent=s.stride?"STRIDE":isRun?"RUN":"WALK";$("rLeft").textContent=leftTxt;$("rLbl").textContent=lbl;
   $("mMode").textContent=isRun?"RUN":"WALK";$("mLeft").textContent=s.type==="free"?D.toFixed(2)+" mi":s.sec?leftTxt:leftTxt+" mi";
   $("rStepBar").style.width=Math.min(100,Math.max(0,frac*100))+"%";
   $("rNext").textContent=s.type==="free"?"Tap End when you're done":n?"Next: "+stepWord(n):"Last step";
@@ -621,7 +643,7 @@ function finish(complete){
   DB.history.unshift(entry);save();
   say(counts?"Run complete. Well done.":"Run saved.");
   S=null;$("run").classList.remove("open");tab="history";render();
-  if(pendingReload){showUpdating("Updating","Your run is saved. Getting the newest version.");setTimeout(()=>location.reload(),1500)}
+  if(pendingReload)updateThenReload("Your run is saved. Getting the newest version.");
 }
 
 // ---------- Events ----------
@@ -680,7 +702,7 @@ render();
 let swReg=null,pendingReload=false;
 if("serviceWorker" in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtrl||reloading)return;if(S){pendingReload=true;return}reloading=true;showUpdating("Updating","Getting the newest version of the app.");setTimeout(()=>location.reload(),900)});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtrl||reloading)return;if(S){pendingReload=true;return}reloading=true;updateThenReload("Getting the newest version of the app.")});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r;r.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S)r.update().catch(()=>{})})}).catch(()=>{});
 }
