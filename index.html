@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
 .runbtn .t{font-weight:600}.runbtn .s{font-size:14px;color:var(--soft);font-weight:400}
 .chip{font:600 14px Barlow;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--soft);white-space:nowrap}
 .chip.done{background:var(--red);color:#fff}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#0d0f12;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0d0f12;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{background:none;border-radius:0;min-height:64px;color:var(--soft);font-size:15px}
 nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
 .hist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -107,6 +107,32 @@ textarea{width:100%;min-height:90px;font:14px monospace;background:var(--card2);
 .pre .primary{max-width:340px}
 .textbtn{background:none;color:var(--soft);min-height:44px;font-size:16px;text-decoration:underline}
 #hmap{height:220px;border-radius:14px;margin:12px 0;background:#222}
+.over{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));overflow:auto}
+.over.open{display:flex}
+.over .in{max-width:480px;width:100%;margin:auto;display:flex;flex-direction:column;gap:14px}
+.over h1{font-size:40px}
+.spin{width:56px;height:56px;border-radius:50%;border:6px solid var(--card2);border-top-color:var(--red);animation:sp 1s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.news{list-style:none;padding:0;margin:0}.news li{padding:10px 12px;background:var(--card);border-radius:12px;margin-top:6px}
+.vh{border-bottom:1px solid var(--line);padding:12px 0}.vh b{font:800 22px "Barlow Condensed",sans-serif}.vh ul{margin:6px 0 0;padding-left:20px}
+.dots3{display:flex;gap:6px;justify-content:center}.dots3 i{width:10px;height:10px;border-radius:50%;background:var(--card2)}.dots3 i.on{background:var(--red)}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.days button{min-height:60px;font-size:18px}.days button.on{background:var(--red);color:#fff}
+input[type=time],input[type=date]{font:800 40px "Barlow Condensed",sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 14px;width:100%;color-scheme:dark}
+input[type=date]{font-size:28px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .h{font-size:13px;color:var(--soft);padding:4px 0}
+.cal button{min-height:48px;padding:0;border-radius:10px;background:var(--card);font-size:16px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.cal button.out{opacity:.35}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cal button.sel{background:var(--card2);box-shadow:inset 0 0 0 2px var(--red)}
+.cal i{width:8px;height:8px;border-radius:50%;display:block}
+.cal i.s{border:2px solid var(--volt)}.cal i.d{background:var(--red)}
+.calnav{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.calnav b{font:800 24px "Barlow Condensed",sans-serif}
+.calnav button{min-width:52px}
+.legend{display:flex;gap:16px;font-size:14px;color:var(--soft);margin:8px 0}.legend span{display:flex;align-items:center;gap:6px}
+.when{font-weight:600;color:var(--volt);margin-top:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -116,9 +142,13 @@ textarea{width:100%;min-height:90px;font:14px monospace;background:var(--card2);
 <nav>
   <button data-tab="today" class="on">Today</button>
   <button data-tab="plan">Plan</button>
+  <button data-tab="cal">Calendar</button>
   <button data-tab="history">History</button>
 </nav>
 
+<div class="over" id="updOver"><div class="in" style="text-align:center"><div class="spin"></div><h1 id="updTitle">Updating</h1><p class="soft" id="updTxt">Getting the newest version of the app.</p></div></div>
+<div class="over" id="newsOver"><div class="in" id="newsIn"></div></div>
+<div class="over" id="obOver"><div class="in" id="obIn"></div></div>
 <div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
 
 <section id="run" aria-live="polite">
@@ -185,11 +215,24 @@ const runMiles=st=>Math.round(st.filter(x=>typeof x==="number").reduce((a,b)=>a+
 const f2=m=>(Math.round(m*100)/100).toString();
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const dd=s=>{const d=new Date(s.length===10?s+"T12:00:00":s);return d.getDate()+" "+MON[d.getMonth()]};
-const plus=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const todayStr=()=>ymd(new Date());
+const plus=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return ymd(d)};
+const dow=s=>new Date(s+"T12:00:00").getDay();
+const DAYN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];const DAYL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const wkStart=s=>plus(s,-((dow(s)+6)%7));
+const nice=s=>{const t=todayStr();return s===t?"Today":s===plus(t,1)?"Tomorrow":DAYN[dow(s)]+" "+dd(s)};
+const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%12||12)+(m?":"+pad(m):"")+(h<12?"am":"pm")};
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="3";
+const VER="4";
+const VERSIONS=[
+ {v:"4",items:["Pick the days you're free and the app plans every run","New Calendar tab","Run early or late and the plan moves to fit","This update screen and version history"]},
+ {v:"3",items:["Live route map while you run","Every run saves its route","Strava reminder before each run","Updates install by themselves"]},
+ {v:"2",items:["Custom runs: just run, or set your own intervals","5 second countdown before every run","Delete runs from History"]},
+ {v:"1",items:["11 week plan to a non stop 5K","Run and walk timer with GPS","Voice prompts and voice commands"]}];
 let Lp=null;
 function leaflet(){if(window.L)return Promise.resolve(window.L);
   if(!Lp)Lp=new Promise((res,rej)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
@@ -215,6 +258,22 @@ try{const c=JSON.parse(localStorage.getItem("b5k-app")||"null");if(c&&typeof c==
 const save=()=>{try{localStorage.setItem("b5k-app",JSON.stringify(DB))}catch(e){}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const nextRun=()=>ALL.find(r=>!DB.done[r.key]);
+// Every date you ran (plan runs and custom runs)
+function ranDates(){const set=new Set(Object.values(DB.done));DB.history.forEach(h=>set.add(ymd(new Date(h.date))));return [...set].sort()}
+// Plans the runs left: only on your days, a rest day after every run, at most 3 runs a week.
+// Worked out fresh every time, so running early or late moves everything after it.
+function schedule(){
+  if(!DB.sched||!DB.sched.days||!DB.sched.days.length)return [];
+  const days=DB.sched.days,ran=ranDates(),last=ran[ran.length-1];
+  const perWeek={};ran.forEach(d=>{const k=wkStart(d);perWeek[k]=(perWeek[k]||0)+1});
+  let d=[DB.sched.start||todayStr(),todayStr(),last?plus(last,2):"0"].sort().pop();
+  const out=[];
+  for(const r of ALL.filter(r=>!DB.done[r.key])){
+    let guard=0;while(guard++<400&&!(days.includes(dow(d))&&(perWeek[wkStart(d)]||0)<3))d=plus(d,1);
+    out.push({r,date:d});perWeek[wkStart(d)]=(perWeek[wkStart(d)]||0)+1;d=plus(d,2);
+  }
+  return out;
+}
 
 // ---------- Views ----------
 let tab="today";
@@ -230,24 +289,50 @@ function today(){
   let h=`<h1>Back to 5K</h1><div class="soft">${count} of ${ALL.length} runs done</div><div class="bar"><i style="width:${pct}%"></i></div>`;
   const customBtn=`<button id="customBtn" style="width:100%;margin-top:14px">Custom run</button>`;
   if(!nx)return h+`<div class="card" style="margin-top:16px"><div class="big">5K</div><p>Plan complete. Every run done.</p></div>`+customBtn;
-  const wk=PLAN.find(p=>p.w===nx.w);const last=DB.history[0];
+  const sch=schedule();const when=sch[0]&&sch[0].r.key===nx.key?sch[0].date:null;const isToday=when===todayStr();
+  const ran=ranDates();const lastRan=ran[ran.length-1];
   h+=`<div class="card" style="margin-top:16px"><div class="tag">NEXT · WEEK ${nx.w} · RUN ${nx.n}</div>
+  ${when?`<div class="when">${esc(nice(when))}${DB.sched.time?", "+esc(time12(DB.sched.time)):""}</div>`:""}
   <div class="big" style="margin-top:6px">${f2(runMiles(nx.raw))}<small>mi running</small></div>
   <div class="soft">${kindOf(nx.raw)}${nx.light?" · easier week":""}${nx.key==="11-3"?" · your 5K":""}</div>
   ${stepsList(nx.raw)}
-  <button class="primary" data-start="${nx.key}">Start run</button></div>`;
-  if(last){const days=Math.floor((Date.now()-new Date(last.date))/864e5);
-    h+=`<p class="soft" style="margin-top:14px">${days===0?"You ran today. Rest tomorrow before the next one.":days===1?"Last run was yesterday. Good to go if your legs feel fine.":"Last run was "+days+" days ago."}</p>`}
-  else h+=`<p class="soft" style="margin-top:14px">Week ${wk.w}: ${dd(wk.start)} to ${dd(plus(wk.start,6))}. 3 runs, with a rest day between each.</p>`;
+  <button class="primary" data-start="${nx.key}">${!when||isToday?"Start run":"Start early"}</button></div>`;
+  if(lastRan===todayStr())h+=`<p class="soft" style="margin-top:14px">You ran today. Rest tomorrow.</p>`;
+  else if(lastRan===plus(todayStr(),-1)&&(!when||isToday||when>todayStr()))h+=`<p class="soft" style="margin-top:14px">You ran yesterday. A rest day is best before running again.</p>`;
+  if(sch.length)h+=`<p class="soft" style="margin-top:8px">Plan finishes ${esc(DAYN[dow(sch[sch.length-1].date)]+" "+dd(sch[sch.length-1].date))}. Miss a day or run early and it moves to fit.</p>`;
+  if(!DB.sched)h+=`<button id="obBtn" style="width:100%;margin-top:14px">Set my run days</button>`;
   return h+customBtn;
 }
 function plan(){
-  const nx=nextRun();
+  const nx=nextRun();const when={};schedule().forEach(x=>when[x.r.key]=x.date);
   return `<h1>Plan</h1><p class="soft" style="margin:0 0 6px">Tap any run to preview it. Weeks 1 and 2 were done in Runna.</p>`+PLAN.map(wk=>{
     const tot=wk.runs.reduce((a,s)=>a+runMiles(s),0);
-    return `<div class="week"><h2 class="wk-h" style="margin:18px 0 4px"><b>Week ${wk.w}${wk.light?" · easier":""}</b><span class="soft" style="font:400 14px Barlow">${dd(wk.start)} to ${dd(plus(wk.start,6))} · ${f2(tot)} mi</span></h2>`+
+    return `<div class="week"><h2 class="wk-h" style="margin:18px 0 4px"><b>Week ${wk.w}${wk.light?" · easier":""}</b><span class="soft" style="font:400 14px Barlow">${f2(tot)} mi running</span></h2>`+
     wk.runs.map((s,i)=>{const k=wk.w+"-"+(i+1);const d=DB.done[k];
-      return `<button class="runbtn${nx&&nx.key===k?" next":""}" data-preview="${k}"><span><span class="t">Run ${i+1}: ${f2(runMiles(s))} mi</span><br><span class="s">${kindOf(s)}</span></span><span class="chip${d?" done":""}">${d?"Done":nx&&nx.key===k?"Next":"Preview"}</span></button>`}).join("")+`</div>`}).join("");
+      return `<button class="runbtn${nx&&nx.key===k?" next":""}" data-preview="${k}"><span><span class="t">Run ${i+1}: ${f2(runMiles(s))} mi</span><br><span class="s">${d?"Done "+esc(dd(d)):when[k]?esc(nice(when[k])):kindOf(s)}</span></span><span class="chip${d?" done":""}">${d?"Done":nx&&nx.key===k?"Next":"Preview"}</span></button>`}).join("")+`</div>`}).join("");
+}
+let calM=null,calSel=null;
+function calendar(){
+  const t=todayStr();if(!calM)calM=t.slice(0,7);if(!calSel)calSel=t;
+  const sch={};schedule().forEach(x=>(sch[x.date]=sch[x.date]||[]).push(x.r));
+  const done={};Object.entries(DB.done).forEach(([k,d])=>(done[d]=done[d]||[]).push({name:"Week "+byKey(k).w+", Run "+byKey(k).n,key:k}));
+  DB.history.forEach(h=>{if(h.key==="custom"){const d=ymd(new Date(h.date));(done[d]=done[d]||[]).push({name:h.label||"Custom run"})}});
+  const first=calM+"-01",start=wkStart(first);const [Y,M]=calM.split("-").map(Number);
+  let h=`<h1>Calendar</h1>`;
+  if(!DB.sched)h+=`<p class="soft">Set the days you're free and your runs appear here.</p><button class="primary" id="obBtn">Set my run days</button>`;
+  else h+=`<p class="soft" style="margin:0">Your days: ${esc(DB.sched.days.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DAYN[d]).join(", "))}${DB.sched.time?" at "+esc(time12(DB.sched.time)):""}</p>`;
+  h+=`<div class="calnav"><button data-cal="-1" aria-label="Last month">‹</button><b>${["January","February","March","April","May","June","July","August","September","October","November","December"][M-1]} ${Y}</b><button data-cal="1" aria-label="Next month">›</button></div>
+  <div class="cal">${["M","T","W","T","F","S","S"].map(x=>`<div class="h">${x}</div>`).join("")}`;
+  for(let i=0;i<42;i++){const d=plus(start,i);if(i>=35&&d.slice(0,7)!==calM)break;
+    const cls=[d.slice(0,7)!==calM?"out":"",d===t?"today":"",d===calSel?"sel":""].join(" ");
+    h+=`<button class="${cls}" data-day="${d}">${+d.slice(8)}${done[d]?'<i class="d"></i>':sch[d]?'<i class="s"></i>':""}</button>`}
+  h+=`</div><div class="legend"><span><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--volt);display:inline-block"></i>Planned</span><span><i style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block"></i>Done</span></div>`;
+  h+=`<h2>${esc(DAYL[dow(calSel)]+" "+dd(calSel))}</h2>`;
+  const items=[];(done[calSel]||[]).forEach(x=>items.push(`<div class="card" style="margin-top:6px"><b>${esc(x.name)}</b><div class="soft">Done</div></div>`));
+  (sch[calSel]||[]).forEach(r=>items.push(`<button class="runbtn next" data-preview="${r.key}"><span><span class="t">Week ${r.w}, Run ${r.n}: ${f2(runMiles(r.raw))} mi</span><br><span class="s">${kindOf(r.raw)}${DB.sched.time?" · "+esc(time12(DB.sched.time)):""}</span></span><span class="chip">${calSel===t?"Start":"Preview"}</span></button>`));
+  h+=items.length?items.join(""):`<p class="soft">Rest day.</p>`;
+  if(DB.sched)h+=`<button id="obBtn" style="width:100%;margin-top:18px">Change my run days</button>`;
+  return h;
 }
 function history(){
   const H=DB.history;
@@ -261,10 +346,10 @@ function history(){
   <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
   <p class="soft" id="bkMsg" style="font-size:14px"></p>
   <h2>App</h2><p class="soft" style="margin:0">Version ${VER}. Updates install by themselves when you open the app.</p>
-  <button id="updBtn" style="width:100%;margin-top:10px">Check for update now</button>`;
+  <div class="row" style="margin-top:10px"><button id="updBtn">Check for update</button><button id="verBtn">Version history</button></div>`;
   return h;
 }
-function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():history();
+function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():tab==="cal"?calendar():history();
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function openPreview(k){
   const r=byKey(k);const d=DB.done[k];
@@ -287,6 +372,41 @@ function openHist(i){
   if(r.route&&r.route.length>1)leaflet().then(L=>{const el=$("hmap");if(!el)return;const m=L.map(el,{zoomControl:false});tiles(L).addTo(m);
     const pl=L.polyline(r.route,{color:"#d84a2f",weight:5}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[20,20]})}).catch(()=>{const el=$("hmap");if(el)el.textContent=""});
 }
+function showUpdating(title,txt){$("updTitle").textContent=title;$("updTxt").textContent=txt;$("updOver").classList.add("open")}
+function showNews(){
+  const v=VERSIONS[0];
+  $("newsIn").innerHTML=`<div class="tag">UPDATED</div><h1>Version ${v.v} is ready</h1><p class="soft" style="margin:0">The update worked. Here's what's new:</p>
+  <ul class="news">${v.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button class="primary" id="newsOk">Got it</button>`;
+  $("newsOver").classList.add("open");
+}
+function openVersions(){
+  $("sheetBody").innerHTML=`<h1>Version history</h1><p class="soft" style="margin:0">You're on version ${VER}.</p>`+VERSIONS.map(v=>`<div class="vh"><b>Version ${v.v}</b>${v.v===VER?' <span class="chip done">Current</span>':""}<ul>${v.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")+`<button data-close style="width:100%;margin-top:12px">Close</button>`;
+  $("sheet").classList.add("open");
+}
+// Onboarding: one question per screen
+let OB=null;
+function openOb(){const s=DB.sched||{};OB={step:0,days:s.days?[...s.days]:[1,3,6],time:s.time||"18:00",start:s.start&&s.start>=todayStr()?s.start:plus(todayStr(),1)};obRender();$("obOver").classList.add("open")}
+function obRender(){
+  const dots=`<div class="dots3">${[0,1,2,3].map(i=>`<i class="${i<=OB.step?"on":""}"></i>`).join("")}</div>`;
+  const back=OB.step>0?`<button class="textbtn" data-ob="back">Back</button>`:`<button class="textbtn" data-ob="close">${DB.sched?"Cancel":"Not now"}</button>`;
+  let h=dots;
+  if(OB.step===0){const n=OB.days.length;
+    h+=`<h1>Which days can you run?</h1><p class="soft" style="margin:0">Pick every day you're usually free. The app picks 3 runs a week from these, never 2 days in a row.</p>
+    <div class="days">${[1,2,3,4,5,6,0].map(d=>`<button data-obday="${d}" class="${OB.days.includes(d)?"on":""}" aria-pressed="${OB.days.includes(d)}">${DAYN[d]}</button>`).join("")}</div>
+    <p class="soft" style="margin:0">${n<2?"Pick at least 2 days.":n===2?"With 2 days a week the plan takes a bit longer. That's fine.":n+" days picked."}</p>
+    <button class="primary" data-ob="next" ${n<2?"disabled style='opacity:.4'":""}>Next</button>`}
+  else if(OB.step===1){h+=`<h1>What time do you usually run?</h1><p class="soft" style="margin:0">Roughly is fine. It shows on your calendar.</p><input type="time" id="obTime" value="${esc(OB.time)}"><button class="primary" data-ob="next">Next</button>`}
+  else if(OB.step===2){const t=todayStr(),tm=plus(t,1);
+    h+=`<h1>When do you want to start?</h1><p class="soft" style="margin:0">Your next run is Week ${nextRun()?nextRun().w:11}, Run ${nextRun()?nextRun().n:3}.</p>
+    <div class="row"><button data-obstart="${t}" class="${OB.start===t?"primary":""}" style="margin:0">Today</button><button data-obstart="${tm}" class="${OB.start===tm?"primary":""}" style="margin:0">Tomorrow</button></div>
+    <input type="date" id="obStart" value="${esc(OB.start)}" min="${t}"><button class="primary" data-ob="next">Next</button>`}
+  else{const prev=DB.sched;DB.sched={days:OB.days,time:OB.time,start:OB.start};const sch=schedule();DB.sched=prev;
+    h+=`<h1>You're all set</h1><p class="soft" style="margin:0">Your next runs:</p><ul class="news">${sch.slice(0,3).map(x=>`<li><b>${esc(nice(x.date))}</b>, ${esc(time12(OB.time))}: Week ${x.r.w}, Run ${x.r.n}</li>`).join("")}</ul>
+    ${sch.length?`<p class="soft" style="margin:0">If nothing changes you'll finish on ${esc(DAYN[dow(sch[sch.length-1].date)]+" "+dd(sch[sch.length-1].date))}.</p>`:""}
+    <button class="primary" data-ob="save">Save my plan</button>`}
+  $("obIn").innerHTML=h+back;
+}
+function obGrab(){const t=$("obTime");if(t&&t.value)OB.time=t.value;const d=$("obStart");if(d&&d.value)OB.start=d.value<todayStr()?todayStr():d.value}
 function deleteHist(i){
   const r=DB.history[i];if(!r)return;DB.history.splice(i,1);
   if(r.key&&r.key!=="custom"&&DB.done[r.key]&&!DB.history.some(h=>h.key===r.key&&h.complete))delete DB.done[r.key];
@@ -491,11 +611,11 @@ function finish(complete){
   const runSteps=S.steps.filter(s=>s.type==="run").length;const doneRun=S.steps.slice(0,S.i+(complete?1:0)).filter(s=>s.type==="run").length;
   const counts=complete||S.steps[0].type==="free"||doneRun>=runSteps;
   const entry={key:S.key,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts,route:slim(S.track)};
-  if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)DB.done[S.key]=new Date().toISOString().slice(0,10)}else entry.label=S.label;
+  if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)DB.done[S.key]=todayStr()}else entry.label=S.label;
   DB.history.unshift(entry);save();
   say(counts?"Run complete. Well done.":"Run saved.");
   S=null;$("run").classList.remove("open");tab="history";render();
-  if(pendingReload)setTimeout(()=>location.reload(),1500);
+  if(pendingReload){showUpdating("Updating","Your run is saved. Getting the newest version.");setTimeout(()=>location.reload(),1500)}
 }
 
 // ---------- Events ----------
@@ -504,7 +624,7 @@ document.addEventListener("click",ev=>{
   if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0)}
   else if(b.dataset.start)start(b.dataset.start);
   else if(b.dataset.preview)openPreview(b.dataset.preview);
-  else if(b.dataset.tick){const k=b.dataset.tick;if(DB.done[k])delete DB.done[k];else DB.done[k]=new Date().toISOString().slice(0,10);save();closeSheet();render()}
+  else if(b.dataset.tick){const k=b.dataset.tick;if(DB.done[k])delete DB.done[k];else DB.done[k]=todayStr();save();closeSheet();render()}
   else if("close" in b.dataset)closeSheet();
   else if(b.id==="customBtn")openCustom();
   else if("free" in b.dataset)startCustom(true);
@@ -517,9 +637,23 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.delask){$("delArea").innerHTML=`<p style="margin:0 0 10px">Delete this run for good?</p><div class="row"><button data-close>Keep it</button><button data-del="${b.dataset.delask}" style="background:var(--red);color:#fff">Yes, delete</button></div>`}
   else if(b.dataset.del)deleteHist(+b.dataset.del);
   else if(b.id==="cancelBtn"||b.id==="cancelPre")cancelRun();
+  else if(b.id==="obBtn")openOb();
+  else if(b.id==="verBtn")openVersions();
+  else if(b.id==="newsOk"){$("newsOver").classList.remove("open");if(!DB.sched)openOb()}
+  else if(b.dataset.obday){const d=+b.dataset.obday;OB.days=OB.days.includes(d)?OB.days.filter(x=>x!==d):[...OB.days,d];obRender()}
+  else if(b.dataset.obstart){OB.start=b.dataset.obstart;obRender()}
+  else if(b.dataset.ob){const a=b.dataset.ob;obGrab();
+    if(a==="next"){if(OB.step===0&&OB.days.length<2)return;OB.step++;obRender()}
+    else if(a==="back"){OB.step--;obRender()}
+    else if(a==="close"){$("obOver").classList.remove("open")}
+    else if(a==="save"){DB.sched={days:OB.days,time:OB.time,start:OB.start};save();$("obOver").classList.remove("open");tab="cal";calM=null;calSel=null;render();scrollTo(0,0)}}
+  else if(b.dataset.cal){const [Y,M]=calM.split("-").map(Number);const d=new Date(Y,M-1+ +b.dataset.cal,1);calM=d.getFullYear()+"-"+pad(d.getMonth()+1);render()}
+  else if(b.dataset.day){calSel=b.dataset.day;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);render()}
   else if(b.id==="readyBtn"||b.id==="skipStrava")countdown();
   else if(b.dataset.view)showView(b.dataset.view);
-  else if(b.id==="updBtn"){b.textContent="Checking";(swReg?swReg.update():Promise.resolve()).catch(()=>{}).then(()=>location.reload())}
+  else if(b.id==="updBtn"){showUpdating("Checking for updates","One moment.");
+    (swReg?swReg.update():Promise.resolve()).catch(()=>{}).then(()=>setTimeout(()=>{if(swReg&&(swReg.installing||swReg.waiting))return;
+      $("updOver").classList.remove("open");$("bkMsg").textContent="You're on the latest version ("+VER+")."},1500))}
   else if(b.id==="pauseBtn")togglePause();
   else if(b.id==="skipBtn")skip();
   else if(b.id==="endBtn")$("endConfirm").classList.add("open");
@@ -534,10 +668,13 @@ document.addEventListener("click",ev=>{
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 window.addEventListener("beforeunload",e=>{if(S){e.preventDefault();e.returnValue=""}});
 render();
+{const seen=localStorage.getItem("b5k-ver");const had=seen||DB.history.length||Object.keys(DB.done).length;
+  try{localStorage.setItem("b5k-ver",VER)}catch(e){}
+  if(had&&seen!==VER)showNews();else if(!DB.sched)openOb();}
 let swReg=null,pendingReload=false;
 if("serviceWorker" in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
-  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtrl||reloading)return;if(S){pendingReload=true;return}reloading=true;location.reload()});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtrl||reloading)return;if(S){pendingReload=true;return}reloading=true;showUpdating("Updating","Getting the newest version of the app.");setTimeout(()=>location.reload(),900)});
   navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{swReg=r;r.update().catch(()=>{});
     document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S)r.update().catch(()=>{})})}).catch(()=>{});
 }
