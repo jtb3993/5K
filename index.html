@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121418">
+<title>Back to 5K</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121418;--card:#1d2027;--card2:#262a32;--line:#2f343d;--ink:#f2f2f0;--soft:#a3a8b2;
+--red:#d84a2f;--volt:#d6f24b;--voltbg:#2b3410;--walk:#7fb6ff;--walkbg:#1b2738}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+.cond{font-family:"Barlow Condensed",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font:800 34px/1.05 "Barlow Condensed",sans-serif;margin:6px 0 2px}
+h2{font:800 24px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 10px}
+.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tag{font:600 15px "Barlow Condensed",sans-serif;color:var(--red);letter-spacing:.03em}
+.big{font:800 64px/1 "Barlow Condensed",sans-serif}
+.big small{font-size:22px;font-weight:600;color:var(--soft);margin-left:6px}
+.bar{height:10px;border-radius:99px;background:var(--card2);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+ol.steps{list-style:none;margin:12px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:70px minmax(0,1fr);align-items:center;gap:12px;padding:10px;border-radius:12px;margin-top:6px}
+.steps li.run{background:var(--voltbg)}.steps li.walk{background:var(--walkbg)}
+.steps b{font:800 24px/1 "Barlow Condensed",sans-serif;text-align:right;white-space:nowrap}
+.steps li.run b{color:var(--volt)}.steps li.walk b{color:var(--walk)}
+button{font:600 17px Barlow,sans-serif;min-height:52px;border-radius:14px;border:0;cursor:pointer;padding:0 18px;color:var(--ink);background:var(--card2)}
+button:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.primary{background:var(--red);color:#fff;width:100%;font-size:20px;min-height:60px;margin-top:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>button{flex:1}
+.week{margin-bottom:10px}
+.wk-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.wk-h b{font:800 22px "Barlow Condensed",sans-serif}
+.runbtn{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:100%;text-align:left;margin-top:6px;padding:10px 14px;min-height:60px;background:var(--card);border:1px solid var(--line)}
+.runbtn.next{border-color:var(--red)}
+.runbtn .t{font-weight:600}.runbtn .s{font-size:14px;color:var(--soft);font-weight:400}
+.chip{font:600 14px Barlow;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--soft);white-space:nowrap}
+.chip.done{background:var(--red);color:#fff}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#0d0f12;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border-radius:0;min-height:64px;color:var(--soft);font-size:15px}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+.hist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist .r{text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:90px;font:14px monospace;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:10}
+.sheet.open{display:flex}
+.sheet .card{width:100%;max-width:560px;margin:0 auto;border-radius:22px 22px 0 0;max-height:88vh;overflow:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+/* run screen */
+#run{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#run.open{display:flex}
+#run.isrun{background:#16190d}#run.iswalk{background:#111a26}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.gps{display:inline-flex;align-items:center;gap:6px}.gps i{width:10px;height:10px;border-radius:50%;background:#777}
+.gps.ok i{background:#5fd35f}.gps.weak i{background:#f0b429}
+.now{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.mode{font:800 64px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.isrun .mode{color:var(--volt)}.iswalk .mode{color:var(--walk)}
+.left{font:800 clamp(80px,26vw,130px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;margin:6px 0}
+.leftlbl{color:var(--soft);font-size:18px}
+.stepbar{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:18px 0 8px}
+.stepbar i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.nextup{color:var(--soft);font-size:17px;min-height:26px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:14px 0}
+.stats b{display:block;font:800 30px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--soft)}
+.ctrl{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:10px;align-items:center}
+.ctrl button{min-height:64px}
+#pauseBtn{background:var(--ink);color:#111;font-size:22px;min-height:76px}
+#pauseBtn.paused{background:var(--red);color:#fff}
+.mic{min-height:40px;font-size:14px;padding:0 12px}
+.mic.on{background:var(--red);color:#fff}
+.heard{font-size:14px;color:var(--soft);text-align:center;min-height:22px;margin-top:8px}
+.pausedtag{display:none;color:var(--red);font:800 24px "Barlow Condensed",sans-serif}
+#run.paused .pausedtag{display:block}
+.confirm{display:none;margin-top:10px}.confirm.open{display:block}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="view"></main>
+
+<nav>
+  <button data-tab="today" class="on">Today</button>
+  <button data-tab="plan">Plan</button>
+  <button data-tab="history">History</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="card" id="sheetBody"></div></div>
+
+<section id="run" aria-live="polite">
+  <div class="rtop">
+    <span id="rTitle">Week 3, Run 1</span>
+    <span class="gps" id="gps"><i></i><span id="gpsTxt">GPS</span></span>
+    <button class="mic" id="micBtn">Voice off</button>
+  </div>
+  <div class="now">
+    <div class="pausedtag">PAUSED</div>
+    <div class="mode" id="rMode">WALK</div>
+    <div class="left" id="rLeft">5:00</div>
+    <div class="leftlbl" id="rLbl">left of warm up</div>
+    <div class="stepbar"><i id="rStepBar" style="width:0"></i></div>
+    <div class="nextup" id="rNext"></div>
+    <div class="heard" id="heard"></div>
+  </div>
+  <div class="stats">
+    <div><b id="sTime">0:00</b><span>time</span></div>
+    <div><b id="sDist">0.00</b><span>miles</span></div>
+    <div><b id="sStep">1/5</b><span>step</span></div>
+  </div>
+  <div class="ctrl">
+    <button id="skipBtn">Skip step</button>
+    <button id="pauseBtn">Pause</button>
+    <button id="endBtn">End</button>
+  </div>
+  <div class="confirm card" id="endConfirm">
+    <p style="margin:0 0 10px">End this run now?</p>
+    <div class="row"><button id="endKeep">Keep going</button><button id="endYes" style="background:var(--red);color:#fff">End and save</button></div>
+  </div>
+</section>
+
+<script>
+{
+// ---------- Plan ----------
+// Numbers are miles of running, "w90" is a 90 second walk.
+const PLAN=[
+ {w:3,start:"2026-11-30",runs:[[.4,"w90",.4,"w90",.3],[.5,"w90",.5],[.4,"w60",.4,"w60",.4]]},
+ {w:4,start:"2026-12-07",runs:[[.6,"w90",.4,"w90",.3],[.6,"w90",.6],[.6,"w90",.4,"w60",.4]]},
+ {w:5,start:"2026-12-14",light:true,runs:[[.4,"w60",.4,"w60",.4],[.6,"w90",.6],[.7,"w90",.6]]},
+ {w:6,start:"2026-12-21",runs:[[.8,"w90",.4,"w60",.3],[.8,"w90",.6],[.8,"w60",.8]]},
+ {w:7,start:"2026-12-28",runs:[[1,"w90",.75],[1,"w90",.6],[1,"w60",.9]]},
+ {w:8,start:"2027-01-04",runs:[[1.2,"w60",.85],[1.4,"w60",.4],[1.4,"w60",.8]]},
+ {w:9,start:"2027-01-11",runs:[[1.6,"w60",.8],[2],[2,"w60",.6]]},
+ {w:10,start:"2027-01-18",runs:[[2.2,"w60",.6],[2.2],[2.5,"w60",.5]]},
+ {w:11,start:"2027-01-25",runs:[[2.5],[2],[3.1]]}
+];
+const ALL=[];PLAN.forEach(wk=>wk.runs.forEach((st,i)=>ALL.push({w:wk.w,n:i+1,key:wk.w+"-"+(i+1),raw:st,light:!!wk.light})));
+const byKey=k=>ALL.find(r=>r.key===k);
+const runMiles=st=>Math.round(st.filter(x=>typeof x==="number").reduce((a,b)=>a+b,0)*100)/100;
+const f2=m=>(Math.round(m*100)/100).toString();
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const dd=s=>{const d=new Date(s.length===10?s+"T12:00:00":s);return d.getDate()+" "+MON[d.getMonth()]};
+const plus=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+function buildSteps(raw){
+  const s=[{type:"walk",sec:300,label:"warm up"}];
+  raw.forEach(x=>typeof x==="number"?s.push({type:"run",mi:x}):s.push({type:"walk",sec:+x.slice(1),label:"walk"}));
+  s.push({type:"walk",sec:300,label:"cool down"});return s;
+}
+const kindOf=raw=>{const n=raw.filter(x=>typeof x==="number").length;return n===1?"Easy run, no walking":"Walk run, "+n+" runs"};
+const stepWord=s=>s.type==="run"?f2(s.mi)+" mi run":(s.label==="walk"?clock(s.sec)+" walk":"5 min "+s.label+" walk");
+
+// ---------- Storage ----------
+let DB={done:{},history:[],pace:14};
+try{const c=JSON.parse(localStorage.getItem("b5k-app")||"null");if(c&&typeof c==="object")DB={...DB,...c}}catch(e){}
+const save=()=>{try{localStorage.setItem("b5k-app",JSON.stringify(DB))}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const nextRun=()=>ALL.find(r=>!DB.done[r.key]);
+
+// ---------- Views ----------
+let tab="today";
+function stepsList(raw){return `<ol class="steps">`+buildSteps(raw).map(s=>s.type==="run"
+  ?`<li class="run"><b>${f2(s.mi)} mi</b><span>Run<br><span class="soft" style="font-size:14px">Easy, chatty pace</span></span></li>`
+  :`<li class="walk"><b>${s.label==="walk"?s.sec+"s":"5 min"}</b><span>${s.label==="walk"?"Walk":"Walk to "+s.label}</span></li>`).join("")+`</ol>`}
+function today(){
+  const nx=nextRun();const count=Object.keys(DB.done).length;
+  const pct=Math.round((6+count)/(6+ALL.length)*100);
+  let h=`<h1>Back to 5K</h1><div class="soft">${count} of ${ALL.length} runs done</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  if(!nx)return h+`<div class="card" style="margin-top:16px"><div class="big">5K</div><p>Plan complete. Every run done.</p></div>`;
+  const wk=PLAN.find(p=>p.w===nx.w);const last=DB.history[0];
+  h+=`<div class="card" style="margin-top:16px"><div class="tag">NEXT · WEEK ${nx.w} · RUN ${nx.n}</div>
+  <div class="big" style="margin-top:6px">${f2(runMiles(nx.raw))}<small>mi running</small></div>
+  <div class="soft">${kindOf(nx.raw)}${nx.light?" · easier week":""}${nx.key==="11-3"?" · your 5K":""}</div>
+  ${stepsList(nx.raw)}
+  <button class="primary" data-start="${nx.key}">Start run</button></div>`;
+  if(last){const days=Math.floor((Date.now()-new Date(last.date))/864e5);
+    h+=`<p class="soft" style="margin-top:14px">${days===0?"You ran today. Rest tomorrow before the next one.":days===1?"Last run was yesterday. Good to go if your legs feel fine.":"Last run was "+days+" days ago."}</p>`}
+  else h+=`<p class="soft" style="margin-top:14px">Week ${wk.w}: ${dd(wk.start)} to ${dd(plus(wk.start,6))}. 3 runs, with a rest day between each.</p>`;
+  return h;
+}
+function plan(){
+  const nx=nextRun();
+  return `<h1>Plan</h1><p class="soft" style="margin:0 0 6px">Tap any run to preview it. Weeks 1 and 2 were done in Runna.</p>`+PLAN.map(wk=>{
+    const tot=wk.runs.reduce((a,s)=>a+runMiles(s),0);
+    return `<div class="week"><h2 class="wk-h" style="margin:18px 0 4px"><b>Week ${wk.w}${wk.light?" · easier":""}</b><span class="soft" style="font:400 14px Barlow">${dd(wk.start)} to ${dd(plus(wk.start,6))} · ${f2(tot)} mi</span></h2>`+
+    wk.runs.map((s,i)=>{const k=wk.w+"-"+(i+1);const d=DB.done[k];
+      return `<button class="runbtn${nx&&nx.key===k?" next":""}" data-preview="${k}"><span><span class="t">Run ${i+1}: ${f2(runMiles(s))} mi</span><br><span class="s">${kindOf(s)}</span></span><span class="chip${d?" done":""}">${d?"Done":nx&&nx.key===k?"Next":"Preview"}</span></button>`}).join("")+`</div>`}).join("");
+}
+function history(){
+  const H=DB.history;
+  let h=`<h1>History</h1>`;
+  if(!H.length)h+=`<p class="soft">No runs tracked yet. Your runs show here after you finish one.</p>`;
+  else{const tot=H.reduce((a,r)=>a+r.dist,0);
+    h+=`<p class="soft">${H.length} run${H.length===1?"":"s"} · ${f2(tot)} miles in total</p>`+H.map(r=>{const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"";
+      return `<div class="hist"><div><b>Week ${esc(r.w)}, Run ${esc(r.n)}</b><div class="soft" style="font-size:14px">${esc(dd(r.date))}${r.complete?"":" · ended early"}</div></div><div class="r"><b>${esc(clock(r.sec))}</b><div class="soft" style="font-size:14px">${esc(f2(r.dist))} mi ${p?"· "+esc(p):""}</div></div></div>`}).join("")}
+  h+=`<h2>Backup</h2><p class="soft" style="margin:0">Your runs are saved on this phone. Copy a backup now and then, just in case.</p>
+  <div class="row" style="margin-top:10px"><button id="copyBk">Copy backup</button><button id="showImp">Restore</button></div>
+  <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
+  <p class="soft" id="bkMsg" style="font-size:14px"></p>`;
+  return h;
+}
+function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():history();
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
+function openPreview(k){
+  const r=byKey(k);const d=DB.done[k];
+  $("sheetBody").innerHTML=`<div class="tag">WEEK ${r.w} · RUN ${r.n}</div><div class="big" style="margin-top:6px">${f2(runMiles(r.raw))}<small>mi running</small></div>
+  <div class="soft">${kindOf(r.raw)}${d?" · done "+esc(dd(d)):""}</div>${stepsList(r.raw)}
+  <button class="primary" data-start="${k}">Start this run</button>
+  <div class="row" style="margin-top:10px"><button data-tick="${k}">${d?"Mark not done":"Mark done without tracking"}</button><button data-close>Close</button></div>`;
+  $("sheet").classList.add("open");
+}
+const closeSheet=()=>$("sheet").classList.remove("open");
+
+// ---------- Voice out ----------
+let voice=null;
+function pickVoice(){const v=speechSynthesis.getVoices();voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){try{if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang="en-GB";u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+// ---------- GPS ----------
+const R=3958.8;
+function hav(a,b){const t=x=>x*Math.PI/180;const dLa=t(b.lat-a.lat),dLo=t(b.lon-a.lon);const h=Math.sin(dLa/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+let watchId=null,lastFix=0;
+function gpsStart(){
+  if(!navigator.geolocation){setGps("bad","No GPS");return}
+  setGps("bad","Finding GPS");
+  watchId=navigator.geolocation.watchPosition(onPos,err=>setGps("bad",err.code===1?"GPS blocked":"No GPS"),{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+}
+function gpsStop(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null}
+function setGps(c,t){$("gps").className="gps "+c;$("gpsTxt").textContent=t}
+function onPos(p){
+  const acc=p.coords.accuracy;lastFix=Date.now();
+  setGps(acc<=20?"ok":"weak",acc<=20?"GPS good":"GPS weak");
+  if(!S||S.paused||acc>35)return;
+  const pt={lat:p.coords.latitude,lon:p.coords.longitude,t:p.timestamp||Date.now()};
+  if(S.lastPt){const d=hav(S.lastPt,pt);const dt=Math.max(1,(pt.t-S.lastPt.t)/1000);
+    if(d/dt*1609.34>7)return; // faster than 25 km/h is a GPS jump
+    if(d*1609.34<Math.max(2,acc/4))return; // ignore jitter while standing
+    S.dist+=d;S.gpsDist=true}
+  S.lastPt=pt;
+}
+
+// ---------- Voice commands ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+function micOn(){
+  if(!SR){$("heard").textContent="Voice commands need Chrome on Android";return}
+  listening=true;$("micBtn").classList.add("on");$("micBtn").textContent="Voice on";
+  $("heard").textContent='Say "pause", "resume", "skip", "how far" or "finish"';
+  try{rec=new SR();rec.lang="en-GB";rec.continuous=true;rec.interimResults=false;
+    rec.onresult=e=>{const t=e.results[e.results.length-1][0].transcript.toLowerCase().trim();command(t)};
+    rec.onerror=e=>{if(e.error==="not-allowed"){micOff();$("heard").textContent="Microphone blocked"}};
+    rec.onend=()=>{if(listening)setTimeout(()=>{try{rec.start()}catch(e){}},300)};
+    rec.start()}catch(e){micOff()}
+}
+function micOff(){listening=false;$("micBtn").classList.remove("on");$("micBtn").textContent="Voice off";try{rec&&rec.stop()}catch(e){}}
+function command(t){
+  if(!S)return;
+  $("heard").textContent='Heard: "'+t+'"';
+  if(/\b(pause|stop|wait|hold)\b/.test(t)&&!/finish/.test(t)){if(!S.paused)togglePause()}
+  else if(/\b(resume|go|continue|start|unpause)\b/.test(t)){if(S.paused)togglePause()}
+  else if(/\b(skip|next)\b/.test(t))skip();
+  else if(/(how far|status|left|where)/.test(t))status();
+  else if(/\b(finish|end)\b/.test(t))finish(false);
+}
+
+// ---------- Run engine ----------
+let S=null,tick=null,lock=null;
+async function wake(){try{if("wakeLock" in navigator)lock=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState==="visible")wake()});
+function elapsed(){return S.acc+(S.paused?0:Date.now()-S.t0)}
+function dist(){ // if GPS never worked, estimate run distance from time and pace
+  return S.gpsDist||Date.now()-S.started<60000?S.dist:S.estDist}
+function start(k){
+  closeSheet();const r=byKey(k);
+  S={key:k,r,steps:buildSteps(r.raw),i:0,acc:0,t0:Date.now(),started:Date.now(),paused:false,dist:0,estDist:0,gpsDist:false,lastPt:null,stepT:0,stepD:0,cues:{}};
+  $("rTitle").textContent="Week "+r.w+", Run "+r.n;$("endConfirm").classList.remove("open");
+  $("run").classList.add("open");$("pauseBtn").textContent="Pause";$("pauseBtn").classList.remove("paused");$("run").classList.remove("paused");
+  gpsStart();wake();announce();
+  if(SR&&localStorage.getItem("b5k-mic")!=="off")micOn();
+  let lastT=Date.now();
+  tick=setInterval(()=>{const now=Date.now();
+    if(!S.paused&&S.steps[S.i].type==="run")S.estDist+=(now-lastT)/1000/(DB.pace*60);
+    lastT=now;update()},250);
+}
+function announce(){const s=S.steps[S.i],n=S.steps[S.i+1];
+  let t=s.type==="run"?"Run "+spokenMi(s.mi)+" at an easy pace.":s.label==="warm up"?"Walk for 5 minutes to warm up.":s.label==="cool down"?"Great work. Walk 5 minutes to cool down.":"Walk for "+spokenSec(s.sec)+".";
+  say(t);buzz(s.type==="run"?[300,150,300]:[500]);
+}
+const spokenMi=m=>m===1?"1 mile":f2(m)+" miles";
+const spokenSec=s=>s>=60&&s%60===0?(s/60)+(s===60?" minute":" minutes"):s>60?Math.floor(s/60)+" minute "+(s%60)+" seconds":s+" seconds";
+function update(){
+  if(!S)return;const s=S.steps[S.i],n=S.steps[S.i+1];const e=elapsed()/1000,D=dist();
+  let frac,leftTxt,lbl;
+  if(s.type==="walk"){const left=s.sec-(e-S.stepT);frac=1-left/s.sec;leftTxt=clock(left);lbl=s.label==="walk"?"of walking left":"left of "+s.label;
+    if(left<=10&&n&&n.type==="run"&&!S.cues[S.i+"r"]){S.cues[S.i+"r"]=1;say("10 seconds. Get ready to run.")}
+    if(left<=0)return advance()}
+  else{const done=D-S.stepD,left=Math.max(0,s.mi-done);frac=done/s.mi;leftTxt=left.toFixed(2);lbl="miles left to run";
+    if(frac>=.5&&s.mi>=.3&&!S.cues[S.i+"h"]){S.cues[S.i+"h"]=1;say("Halfway. "+spokenMi(Math.round(left*100)/100)+" to go.")}
+    if(left<=0.001)return advance()}
+  $("run").classList.toggle("isrun",s.type==="run");$("run").classList.toggle("iswalk",s.type!=="run");
+  $("rMode").textContent=s.type==="run"?"RUN":"WALK";$("rLeft").textContent=leftTxt;$("rLbl").textContent=lbl;
+  $("rStepBar").style.width=Math.min(100,Math.max(0,frac*100))+"%";
+  $("rNext").textContent=n?"Next: "+stepWord(n):"Last step";
+  $("sTime").textContent=clock(e);$("sDist").textContent=D.toFixed(2);$("sStep").textContent=(S.i+1)+"/"+S.steps.length;
+  if(Date.now()-lastFix>15000&&watchId!==null&&!S.gpsDist)setGps("bad","No GPS yet");
+}
+function advance(){
+  if(S.i>=S.steps.length-1)return finish(true);
+  S.i++;S.stepT=elapsed()/1000;S.stepD=dist();announce();update();
+}
+function skip(){if(S)advance()}
+function togglePause(){
+  if(!S)return;
+  if(S.paused){S.t0=Date.now();S.paused=false;S.lastPt=null;say("Resumed.")}
+  else{S.acc+=Date.now()-S.t0;S.paused=true;say("Paused.")}
+  $("pauseBtn").textContent=S.paused?"Resume":"Pause";$("pauseBtn").classList.toggle("paused",S.paused);$("run").classList.toggle("paused",S.paused);update();
+}
+function status(){const s=S.steps[S.i];const e=elapsed()/1000;
+  if(s.type==="run"){const left=Math.max(0,s.mi-(dist()-S.stepD));say(spokenMi(Math.round(left*100)/100)+" left of this run.")}
+  else say(spokenSec(Math.max(0,Math.round(s.sec-(e-S.stepT))))+" of walking left.");}
+function finish(complete){
+  if(!S)return;const e=Math.round(elapsed()/1000),D=dist();
+  clearInterval(tick);gpsStop();micOff();try{lock&&lock.release()}catch(x){}
+  const runSteps=S.steps.filter(s=>s.type==="run").length;const doneRun=S.steps.slice(0,S.i+(complete?1:0)).filter(s=>s.type==="run").length;
+  const counts=complete||doneRun>=runSteps;
+  DB.history.unshift({key:S.key,w:S.r.w,n:S.r.n,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts});
+  if(counts)DB.done[S.key]=new Date().toISOString().slice(0,10);
+  save();
+  say(counts?"Run complete. Well done.":"Run saved.");
+  S=null;$("run").classList.remove("open");tab="history";render();
+}
+
+// ---------- Events ----------
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0)}
+  else if(b.dataset.start)start(b.dataset.start);
+  else if(b.dataset.preview)openPreview(b.dataset.preview);
+  else if(b.dataset.tick){const k=b.dataset.tick;if(DB.done[k])delete DB.done[k];else DB.done[k]=new Date().toISOString().slice(0,10);save();closeSheet();render()}
+  else if("close" in b.dataset)closeSheet();
+  else if(b.id==="pauseBtn")togglePause();
+  else if(b.id==="skipBtn")skip();
+  else if(b.id==="endBtn")$("endConfirm").classList.add("open");
+  else if(b.id==="endKeep")$("endConfirm").classList.remove("open");
+  else if(b.id==="endYes")finish(false);
+  else if(b.id==="micBtn"){if(listening){micOff();localStorage.setItem("b5k-mic","off")}else{localStorage.setItem("b5k-mic","on");micOn()}}
+  else if(b.id==="copyBk"){navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>$("bkMsg").textContent="Backup copied. Paste it into a note or email to yourself.",()=>$("bkMsg").textContent="Could not copy on this phone.")}
+  else if(b.id==="showImp")$("imp").style.display="block";
+  else if(b.id==="doImp"){try{const d=JSON.parse($("impTxt").value);if(!d||typeof d.done!=="object"||!Array.isArray(d.history))throw 0;
+    DB={done:{},history:[],pace:14,...d};save();render();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That backup did not look right."}}
+});
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+window.addEventListener("beforeunload",e=>{if(S){e.preventDefault();e.returnValue=""}});
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
