@@ -81,6 +81,19 @@ textarea{width:100%;min-height:90px;font:14px monospace;background:var(--card2);
 .pausedtag{display:none;color:var(--red);font:800 24px "Barlow Condensed",sans-serif}
 #run.paused .pausedtag{display:block}
 .confirm{display:none;margin-top:10px}.confirm.open{display:block}
+.count{position:absolute;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:3}
+.count.open{display:flex}
+.count b{font:800 180px/1 "Barlow Condensed",sans-serif;color:var(--volt)}
+.count p{margin:0;color:var(--soft);font-size:18px}
+.step2{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pm{display:flex;align-items:center;gap:8px}
+.pm button{width:48px;min-height:48px;padding:0;font-size:24px}
+.pm output{min-width:72px;text-align:center;font:800 24px "Barlow Condensed",sans-serif;white-space:nowrap}
+.seg{display:flex;gap:6px}.seg button{min-height:40px;font-size:15px;padding:0 12px}.seg button.on{background:var(--red);color:#fff}
+.hist{width:100%;text-align:left;background:none;border-radius:0;min-height:0;padding:12px 0;font-weight:400}
+.big2{display:grid;gap:10px;margin-top:14px}
+.big2 button{min-height:72px;text-align:left;padding:12px 16px}
+.big2 span{display:block;font-size:14px;color:var(--soft);font-weight:400}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -120,6 +133,7 @@ textarea{width:100%;min-height:90px;font:14px monospace;background:var(--card2);
     <button id="pauseBtn">Pause</button>
     <button id="endBtn">End</button>
   </div>
+  <div class="count" id="count"><p>Get ready</p><b id="countN">5</b><button id="cancelBtn">Cancel</button></div>
   <div class="confirm card" id="endConfirm">
     <p style="margin:0 0 10px">End this run now?</p>
     <div class="row"><button id="endKeep">Keep going</button><button id="endYes" style="background:var(--red);color:#fff">End and save</button></div>
@@ -157,10 +171,15 @@ function buildSteps(raw){
   s.push({type:"walk",sec:300,label:"cool down"});return s;
 }
 const kindOf=raw=>{const n=raw.filter(x=>typeof x==="number").length;return n===1?"Easy run, no walking":"Walk run, "+n+" runs"};
-const stepWord=s=>s.type==="run"?f2(s.mi)+" mi run":(s.label==="walk"?clock(s.sec)+" walk":"5 min "+s.label+" walk");
+const stepWord=s=>s.type==="free"?"run":s.type==="run"?(s.mi?f2(s.mi)+" mi run":clock(s.sec)+" run"):(s.label==="walk"?clock(s.sec)+" walk":"5 min "+s.label+" walk");
+function buildCustom(c){
+  const s=[];if(c.wu)s.push({type:"walk",sec:300,label:"warm up"});
+  for(let i=0;i<c.reps;i++){s.push(c.unit==="mi"?{type:"run",mi:c.run}:{type:"run",sec:Math.round(c.run*60)});if(i<c.reps-1&&c.walk>0)s.push({type:"walk",sec:c.walk,label:"walk"})}
+  if(c.cd)s.push({type:"walk",sec:300,label:"cool down"});return s;
+}
 
 // ---------- Storage ----------
-let DB={done:{},history:[],pace:14};
+let DB={done:{},history:[],pace:14,custom:{wu:true,cd:true,unit:"mi",run:.5,walk:90,reps:3}};
 try{const c=JSON.parse(localStorage.getItem("b5k-app")||"null");if(c&&typeof c==="object")DB={...DB,...c}}catch(e){}
 const save=()=>{try{localStorage.setItem("b5k-app",JSON.stringify(DB))}catch(e){}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -168,14 +187,18 @@ const nextRun=()=>ALL.find(r=>!DB.done[r.key]);
 
 // ---------- Views ----------
 let tab="today";
-function stepsList(raw){return `<ol class="steps">`+buildSteps(raw).map(s=>s.type==="run"
-  ?`<li class="run"><b>${f2(s.mi)} mi</b><span>Run<br><span class="soft" style="font-size:14px">Easy, chatty pace</span></span></li>`
-  :`<li class="walk"><b>${s.label==="walk"?s.sec+"s":"5 min"}</b><span>${s.label==="walk"?"Walk":"Walk to "+s.label}</span></li>`).join("")+`</ol>`}
+function stepsOf(steps){return `<ol class="steps">`+steps.map(s=>s.type==="free"
+  ?`<li class="run"><b>Free</b><span>Run as long as you like<br><span class="soft" style="font-size:14px">Tap End when you're done</span></span></li>`
+  :s.type==="run"
+  ?`<li class="run"><b>${s.mi?f2(s.mi)+" mi":clock(s.sec)}</b><span>Run<br><span class="soft" style="font-size:14px">Easy, chatty pace</span></span></li>`
+  :`<li class="walk"><b>${s.label==="walk"?(s.sec<120?s.sec+"s":clock(s.sec)):"5 min"}</b><span>${s.label==="walk"?"Walk":"Walk to "+s.label}</span></li>`).join("")+`</ol>`}
+const stepsList=raw=>stepsOf(buildSteps(raw));
 function today(){
   const nx=nextRun();const count=Object.keys(DB.done).length;
   const pct=Math.round((6+count)/(6+ALL.length)*100);
   let h=`<h1>Back to 5K</h1><div class="soft">${count} of ${ALL.length} runs done</div><div class="bar"><i style="width:${pct}%"></i></div>`;
-  if(!nx)return h+`<div class="card" style="margin-top:16px"><div class="big">5K</div><p>Plan complete. Every run done.</p></div>`;
+  const customBtn=`<button id="customBtn" style="width:100%;margin-top:14px">Custom run</button>`;
+  if(!nx)return h+`<div class="card" style="margin-top:16px"><div class="big">5K</div><p>Plan complete. Every run done.</p></div>`+customBtn;
   const wk=PLAN.find(p=>p.w===nx.w);const last=DB.history[0];
   h+=`<div class="card" style="margin-top:16px"><div class="tag">NEXT · WEEK ${nx.w} · RUN ${nx.n}</div>
   <div class="big" style="margin-top:6px">${f2(runMiles(nx.raw))}<small>mi running</small></div>
@@ -185,7 +208,7 @@ function today(){
   if(last){const days=Math.floor((Date.now()-new Date(last.date))/864e5);
     h+=`<p class="soft" style="margin-top:14px">${days===0?"You ran today. Rest tomorrow before the next one.":days===1?"Last run was yesterday. Good to go if your legs feel fine.":"Last run was "+days+" days ago."}</p>`}
   else h+=`<p class="soft" style="margin-top:14px">Week ${wk.w}: ${dd(wk.start)} to ${dd(plus(wk.start,6))}. 3 runs, with a rest day between each.</p>`;
-  return h;
+  return h+customBtn;
 }
 function plan(){
   const nx=nextRun();
@@ -200,8 +223,8 @@ function history(){
   let h=`<h1>History</h1>`;
   if(!H.length)h+=`<p class="soft">No runs tracked yet. Your runs show here after you finish one.</p>`;
   else{const tot=H.reduce((a,r)=>a+r.dist,0);
-    h+=`<p class="soft">${H.length} run${H.length===1?"":"s"} · ${f2(tot)} miles in total</p>`+H.map(r=>{const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"";
-      return `<div class="hist"><div><b>Week ${esc(r.w)}, Run ${esc(r.n)}</b><div class="soft" style="font-size:14px">${esc(dd(r.date))}${r.complete?"":" · ended early"}</div></div><div class="r"><b>${esc(clock(r.sec))}</b><div class="soft" style="font-size:14px">${esc(f2(r.dist))} mi ${p?"· "+esc(p):""}</div></div></div>`}).join("")}
+    h+=`<p class="soft">${H.length} run${H.length===1?"":"s"} · ${f2(tot)} miles in total · tap a run to delete it</p>`+H.map((r,i)=>{const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"";
+      return `<button class="hist" data-hist="${i}"><div><b>${esc(histName(r))}</b><div class="soft" style="font-size:14px">${esc(dd(r.date))}${r.complete?"":" · ended early"}</div></div><div class="r"><b>${esc(clock(r.sec))}</b><div class="soft" style="font-size:14px">${esc(f2(r.dist))} mi ${p?"· "+esc(p):""}</div></div></button>`}).join("")}
   h+=`<h2>Backup</h2><p class="soft" style="margin:0">Your runs are saved on this phone. Copy a backup now and then, just in case.</p>
   <div class="row" style="margin-top:10px"><button id="copyBk">Copy backup</button><button id="showImp">Restore</button></div>
   <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
@@ -219,6 +242,50 @@ function openPreview(k){
   $("sheet").classList.add("open");
 }
 const closeSheet=()=>$("sheet").classList.remove("open");
+const histName=r=>r.key==="custom"?(r.label||"Custom run"):"Week "+r.w+", Run "+r.n;
+function openHist(i){
+  const r=DB.history[i];if(!r)return;const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"no pace";
+  $("sheetBody").innerHTML=`<div class="tag">${esc(dd(r.date).toUpperCase())}</div><h1>${esc(histName(r))}</h1>
+  <div class="stats" style="margin:16px 0"><div><b>${esc(clock(r.sec))}</b><span>time</span></div><div><b>${esc(f2(r.dist))}</b><span>miles</span></div><div><b style="font-size:22px">${esc(p)}</b><span>pace</span></div></div>
+  <div id="delArea"><button data-delask="${i}" style="width:100%;background:var(--card2);color:#ff8a73">Delete this run</button></div>
+  <button data-close style="width:100%;margin-top:10px">Close</button>`;
+  $("sheet").classList.add("open");
+}
+function deleteHist(i){
+  const r=DB.history[i];if(!r)return;DB.history.splice(i,1);
+  if(r.key&&r.key!=="custom"&&DB.done[r.key]&&!DB.history.some(h=>h.key===r.key&&h.complete))delete DB.done[r.key];
+  save();closeSheet();render();
+}
+// Custom run: first pick the kind, then (for intervals) set the numbers.
+function openCustom(){
+  $("sheetBody").innerHTML=`<h1>Custom run</h1><p class="soft" style="margin:0">Not part of the plan. It shows in your history.</p>
+  <div class="big2"><button data-free>Just run<span>Timer and GPS, no steps. Tap End when you're done.</span></button>
+  <button data-build>Set up intervals<span>Pick your run and walk lengths.</span></button></div>
+  <button data-close style="width:100%;margin-top:10px">Close</button>`;
+  $("sheet").classList.add("open");
+}
+function openBuild(){
+  const c=DB.custom;const steps=buildCustom(c);
+  const runTxt=c.unit==="mi"?f2(c.run)+" mi":clock(c.run*60);
+  const total=c.unit==="mi"?f2(c.run*c.reps)+" mi running":clock(c.run*60*c.reps)+" of running";
+  $("sheetBody").innerHTML=`<h1>Intervals</h1><p class="soft" style="margin:0">${esc(total)}</p>
+  <div class="step2"><span>Run by</span><div class="seg"><button data-unit="mi" class="${c.unit==="mi"?"on":""}">Miles</button><button data-unit="min" class="${c.unit==="min"?"on":""}">Minutes</button></div></div>
+  <div class="step2"><span>Each run</span><div class="pm"><button data-pm="run,-1" aria-label="Less">−</button><output>${esc(runTxt)}</output><button data-pm="run,1" aria-label="More">+</button></div></div>
+  <div class="step2"><span>Walk between</span><div class="pm"><button data-pm="walk,-1" aria-label="Less">−</button><output>${c.walk}s</output><button data-pm="walk,1" aria-label="More">+</button></div></div>
+  <div class="step2"><span>How many runs</span><div class="pm"><button data-pm="reps,-1" aria-label="Less">−</button><output>${c.reps}</output><button data-pm="reps,1" aria-label="More">+</button></div></div>
+  <div class="step2"><span>5 min warm up walk</span><div class="seg"><button data-tog="wu" class="${c.wu?"on":""}">${c.wu?"On":"Off"}</button></div></div>
+  <div class="step2"><span>5 min cool down walk</span><div class="seg"><button data-tog="cd" class="${c.cd?"on":""}">${c.cd?"On":"Off"}</button></div></div>
+  ${stepsOf(steps)}
+  <button class="primary" data-gocustom>Start this run</button>
+  <button data-close style="width:100%;margin-top:10px">Close</button>`;
+}
+function pm(field,dir){
+  const c=DB.custom;
+  if(field==="run"){const st=c.unit==="mi"?.1:.5;c.run=Math.round(Math.min(c.unit==="mi"?6:60,Math.max(st,c.run+dir*st))*100)/100}
+  if(field==="walk")c.walk=Math.min(600,Math.max(0,c.walk+dir*15));
+  if(field==="reps")c.reps=Math.min(20,Math.max(1,c.reps+dir));
+  save();openBuild();
+}
 
 // ---------- Voice out ----------
 let voice=null;
@@ -241,7 +308,7 @@ function setGps(c,t){$("gps").className="gps "+c;$("gpsTxt").textContent=t}
 function onPos(p){
   const acc=p.coords.accuracy;lastFix=Date.now();
   setGps(acc<=20?"ok":"weak",acc<=20?"GPS good":"GPS weak");
-  if(!S||S.paused||acc>35)return;
+  if(!S||S.paused||S.counting||acc>35)return;
   const pt={lat:p.coords.latitude,lon:p.coords.longitude,t:p.timestamp||Date.now()};
   if(S.lastPt){const d=hav(S.lastPt,pt);const dt=Math.max(1,(pt.t-S.lastPt.t)/1000);
     if(d/dt*1609.34>7)return; // faster than 25 km/h is a GPS jump
@@ -265,7 +332,7 @@ function micOn(){
 }
 function micOff(){listening=false;$("micBtn").classList.remove("on");$("micBtn").textContent="Voice off";try{rec&&rec.stop()}catch(e){}}
 function command(t){
-  if(!S)return;
+  if(!S||S.counting)return;
   $("heard").textContent='Heard: "'+t+'"';
   if(/\b(pause|stop|wait|hold)\b/.test(t)&&!/finish/.test(t)){if(!S.paused)togglePause()}
   else if(/\b(resume|go|continue|start|unpause)\b/.test(t)){if(S.paused)togglePause()}
@@ -278,65 +345,84 @@ function command(t){
 let S=null,tick=null,lock=null;
 async function wake(){try{if("wakeLock" in navigator)lock=await navigator.wakeLock.request("screen")}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState==="visible")wake()});
-function elapsed(){return S.acc+(S.paused?0:Date.now()-S.t0)}
+function elapsed(){return S.counting?0:S.acc+(S.paused?0:Date.now()-S.t0)}
 function dist(){ // if GPS never worked, estimate run distance from time and pace
   return S.gpsDist||Date.now()-S.started<60000?S.dist:S.estDist}
-function start(k){
-  closeSheet();const r=byKey(k);
-  S={key:k,r,steps:buildSteps(r.raw),i:0,acc:0,t0:Date.now(),started:Date.now(),paused:false,dist:0,estDist:0,gpsDist:false,lastPt:null,stepT:0,stepD:0,cues:{}};
-  $("rTitle").textContent="Week "+r.w+", Run "+r.n;$("endConfirm").classList.remove("open");
+function start(k){const r=byKey(k);launch({key:k,r,title:"Week "+r.w+", Run "+r.n,steps:buildSteps(r.raw)})}
+function startCustom(free){const label=free?"Free run":"Custom intervals";launch({key:"custom",r:null,title:label,label,steps:free?[{type:"free"}]:buildCustom(DB.custom)})}
+let countT=null;
+function launch(o){
+  closeSheet();
+  S={...o,i:0,acc:0,t0:Date.now(),started:Date.now(),paused:false,counting:true,dist:0,estDist:0,gpsDist:false,lastPt:null,stepT:0,stepD:0,cues:{}};
+  $("rTitle").textContent=o.title;$("endConfirm").classList.remove("open");
+  $("skipBtn").style.visibility=S.steps[0].type==="free"?"hidden":"visible";
   $("run").classList.add("open");$("pauseBtn").textContent="Pause";$("pauseBtn").classList.remove("paused");$("run").classList.remove("paused");
-  gpsStart();wake();announce();
+  gpsStart();wake();update();
   if(SR&&localStorage.getItem("b5k-mic")!=="off")micOn();
+  let n=5;$("countN").textContent=n;$("count").classList.add("open");say("5");buzz(80);
+  countT=setInterval(()=>{n--;if(n>0){$("countN").textContent=n;say(String(n));buzz(80)}else{clearInterval(countT);countT=null;$("count").classList.remove("open");begin()}},1000);
+}
+function cancelRun(){clearInterval(countT);countT=null;gpsStop();micOff();try{lock&&lock.release()}catch(x){}try{speechSynthesis.cancel()}catch(x){}
+  S=null;$("count").classList.remove("open");$("run").classList.remove("open")}
+function begin(){
+  S.counting=false;S.t0=Date.now();S.started=Date.now();announce();
   let lastT=Date.now();
   tick=setInterval(()=>{const now=Date.now();
-    if(!S.paused&&S.steps[S.i].type==="run")S.estDist+=(now-lastT)/1000/(DB.pace*60);
+    if(!S.paused&&S.steps[S.i].type!=="walk")S.estDist+=(now-lastT)/1000/(DB.pace*60);
     lastT=now;update()},250);
 }
-function announce(){const s=S.steps[S.i],n=S.steps[S.i+1];
-  let t=s.type==="run"?"Run "+spokenMi(s.mi)+" at an easy pace.":s.label==="warm up"?"Walk for 5 minutes to warm up.":s.label==="cool down"?"Great work. Walk 5 minutes to cool down.":"Walk for "+spokenSec(s.sec)+".";
-  say(t);buzz(s.type==="run"?[300,150,300]:[500]);
+function announce(){const s=S.steps[S.i];
+  let t=s.type==="free"?"Go. Run at an easy pace. Say finish or tap End when you're done."
+   :s.type==="run"?(s.mi?"Run "+spokenMi(s.mi):"Run for "+spokenSec(s.sec))+" at an easy pace."
+   :s.label==="warm up"?"Walk for 5 minutes to warm up.":s.label==="cool down"?"Great work. Walk 5 minutes to cool down.":"Walk for "+spokenSec(s.sec)+".";
+  say(t);buzz(s.type==="walk"?[500]:[300,150,300]);
 }
 const spokenMi=m=>m===1?"1 mile":f2(m)+" miles";
 const spokenSec=s=>s>=60&&s%60===0?(s/60)+(s===60?" minute":" minutes"):s>60?Math.floor(s/60)+" minute "+(s%60)+" seconds":s+" seconds";
 function update(){
   if(!S)return;const s=S.steps[S.i],n=S.steps[S.i+1];const e=elapsed()/1000,D=dist();
-  let frac,leftTxt,lbl;
-  if(s.type==="walk"){const left=s.sec-(e-S.stepT);frac=1-left/s.sec;leftTxt=clock(left);lbl=s.label==="walk"?"of walking left":"left of "+s.label;
-    if(left<=10&&n&&n.type==="run"&&!S.cues[S.i+"r"]){S.cues[S.i+"r"]=1;say("10 seconds. Get ready to run.")}
-    if(left<=0)return advance()}
+  let frac=0,leftTxt,lbl;
+  if(s.type==="free"){leftTxt=D.toFixed(2);lbl="miles"}
+  else if(s.sec){const left=s.sec-(e-S.stepT);frac=1-left/s.sec;leftTxt=clock(left);
+    lbl=s.type==="run"?"of running left":s.label==="walk"?"of walking left":"left of "+s.label;
+    if(s.type==="walk"&&left<=10&&n&&n.type==="run"&&!S.cues[S.i+"r"]){S.cues[S.i+"r"]=1;say("10 seconds. Get ready to run.")}
+    if(s.type==="run"&&s.sec>=120&&frac>=.5&&!S.cues[S.i+"h"]){S.cues[S.i+"h"]=1;say("Halfway.")}
+    if(left<=0&&!S.counting)return advance()}
   else{const done=D-S.stepD,left=Math.max(0,s.mi-done);frac=done/s.mi;leftTxt=left.toFixed(2);lbl="miles left to run";
     if(frac>=.5&&s.mi>=.3&&!S.cues[S.i+"h"]){S.cues[S.i+"h"]=1;say("Halfway. "+spokenMi(Math.round(left*100)/100)+" to go.")}
-    if(left<=0.001)return advance()}
-  $("run").classList.toggle("isrun",s.type==="run");$("run").classList.toggle("iswalk",s.type!=="run");
-  $("rMode").textContent=s.type==="run"?"RUN":"WALK";$("rLeft").textContent=leftTxt;$("rLbl").textContent=lbl;
+    if(left<=0.001&&!S.counting)return advance()}
+  const isRun=s.type!=="walk";
+  $("run").classList.toggle("isrun",isRun);$("run").classList.toggle("iswalk",!isRun);
+  $("rMode").textContent=isRun?"RUN":"WALK";$("rLeft").textContent=leftTxt;$("rLbl").textContent=lbl;
   $("rStepBar").style.width=Math.min(100,Math.max(0,frac*100))+"%";
-  $("rNext").textContent=n?"Next: "+stepWord(n):"Last step";
+  $("rNext").textContent=s.type==="free"?"Tap End when you're done":n?"Next: "+stepWord(n):"Last step";
   $("sTime").textContent=clock(e);$("sDist").textContent=D.toFixed(2);$("sStep").textContent=(S.i+1)+"/"+S.steps.length;
   if(Date.now()-lastFix>15000&&watchId!==null&&!S.gpsDist)setGps("bad","No GPS yet");
 }
 function advance(){
+  if(S.steps[S.i].type==="free")return;
   if(S.i>=S.steps.length-1)return finish(true);
   S.i++;S.stepT=elapsed()/1000;S.stepD=dist();announce();update();
 }
-function skip(){if(S)advance()}
+function skip(){if(S&&!S.counting)advance()}
 function togglePause(){
-  if(!S)return;
+  if(!S||S.counting)return;
   if(S.paused){S.t0=Date.now();S.paused=false;S.lastPt=null;say("Resumed.")}
   else{S.acc+=Date.now()-S.t0;S.paused=true;say("Paused.")}
   $("pauseBtn").textContent=S.paused?"Resume":"Pause";$("pauseBtn").classList.toggle("paused",S.paused);$("run").classList.toggle("paused",S.paused);update();
 }
 function status(){const s=S.steps[S.i];const e=elapsed()/1000;
-  if(s.type==="run"){const left=Math.max(0,s.mi-(dist()-S.stepD));say(spokenMi(Math.round(left*100)/100)+" left of this run.")}
-  else say(spokenSec(Math.max(0,Math.round(s.sec-(e-S.stepT))))+" of walking left.");}
+  if(s.type==="free")say(dist().toFixed(2)+" miles in "+Math.floor(e/60)+" minutes.");
+  else if(s.sec)say(spokenSec(Math.max(0,Math.round(s.sec-(e-S.stepT))))+" of "+(s.type==="run"?"running":"walking")+" left.");
+  else{const left=Math.max(0,s.mi-(dist()-S.stepD));say(spokenMi(Math.round(left*100)/100)+" left of this run.")}}
 function finish(complete){
-  if(!S)return;const e=Math.round(elapsed()/1000),D=dist();
+  if(!S||S.counting)return;const e=Math.round(elapsed()/1000),D=dist();
   clearInterval(tick);gpsStop();micOff();try{lock&&lock.release()}catch(x){}
   const runSteps=S.steps.filter(s=>s.type==="run").length;const doneRun=S.steps.slice(0,S.i+(complete?1:0)).filter(s=>s.type==="run").length;
-  const counts=complete||doneRun>=runSteps;
-  DB.history.unshift({key:S.key,w:S.r.w,n:S.r.n,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts});
-  if(counts)DB.done[S.key]=new Date().toISOString().slice(0,10);
-  save();
+  const counts=complete||S.steps[0].type==="free"||doneRun>=runSteps;
+  const entry={key:S.key,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts};
+  if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)DB.done[S.key]=new Date().toISOString().slice(0,10)}else entry.label=S.label;
+  DB.history.unshift(entry);save();
   say(counts?"Run complete. Well done.":"Run saved.");
   S=null;$("run").classList.remove("open");tab="history";render();
 }
@@ -349,6 +435,17 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.preview)openPreview(b.dataset.preview);
   else if(b.dataset.tick){const k=b.dataset.tick;if(DB.done[k])delete DB.done[k];else DB.done[k]=new Date().toISOString().slice(0,10);save();closeSheet();render()}
   else if("close" in b.dataset)closeSheet();
+  else if(b.id==="customBtn")openCustom();
+  else if("free" in b.dataset)startCustom(true);
+  else if("build" in b.dataset)openBuild();
+  else if("gocustom" in b.dataset)startCustom(false);
+  else if(b.dataset.unit){const c=DB.custom;if(c.unit!==b.dataset.unit){c.unit=b.dataset.unit;c.run=c.unit==="mi"?.5:3;save()}openBuild()}
+  else if(b.dataset.pm){const [f,d]=b.dataset.pm.split(",");pm(f,+d)}
+  else if(b.dataset.tog){DB.custom[b.dataset.tog]=!DB.custom[b.dataset.tog];save();openBuild()}
+  else if(b.dataset.hist)openHist(+b.dataset.hist);
+  else if(b.dataset.delask){$("delArea").innerHTML=`<p style="margin:0 0 10px">Delete this run for good?</p><div class="row"><button data-close>Keep it</button><button data-del="${b.dataset.delask}" style="background:var(--red);color:#fff">Yes, delete</button></div>`}
+  else if(b.dataset.del)deleteHist(+b.dataset.del);
+  else if(b.id==="cancelBtn")cancelRun();
   else if(b.id==="pauseBtn")togglePause();
   else if(b.id==="skipBtn")skip();
   else if(b.id==="endBtn")$("endConfirm").classList.add("open");
@@ -358,7 +455,7 @@ document.addEventListener("click",ev=>{
   else if(b.id==="copyBk"){navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>$("bkMsg").textContent="Backup copied. Paste it into a note or email to yourself.",()=>$("bkMsg").textContent="Could not copy on this phone.")}
   else if(b.id==="showImp")$("imp").style.display="block";
   else if(b.id==="doImp"){try{const d=JSON.parse($("impTxt").value);if(!d||typeof d.done!=="object"||!Array.isArray(d.history))throw 0;
-    DB={done:{},history:[],pace:14,...d};save();render();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That backup did not look right."}}
+    DB={...DB,...d};save();render();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That backup did not look right."}}
 });
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 window.addEventListener("beforeunload",e=>{if(S){e.preventDefault();e.returnValue=""}});
