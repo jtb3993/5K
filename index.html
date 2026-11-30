@@ -240,8 +240,9 @@ const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%1
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="6";
+const VER="7";
 const VERSIONS=[
+ {v:"7",items:["Sync your runs between your phone and PC through your GitHub"]},
  {v:"6",items:["New session types: walk runs, pyramids, time intervals, long runs, strides and recovery runs","2 rest days after every long run","Every session still follows the 10% safety rule","The update screen now stays up so you can see it working"]},
  {v:"5",items:["Fixed: the start date you pick is now always your first run, even if it's not one of your usual days","Clearer start question"]},
  {v:"4",items:["Pick the days you're free and the app plans every run","New Calendar tab","Run early or late and the plan moves to fit","This update screen and version history"]},
@@ -270,9 +271,12 @@ function buildCustom(c){
 }
 
 // ---------- Storage ----------
-let DB={done:{},history:[],pace:14,custom:{wu:true,cd:true,unit:"mi",run:.5,walk:90,reps:3}};
+let DB={done:{},doneT:{},gone:{},history:[],pace:14,schedT:0,customT:0,custom:{wu:true,cd:true,unit:"mi",run:.5,walk:90,reps:3}};
 try{const c=JSON.parse(localStorage.getItem("b5k-app")||"null");if(c&&typeof c==="object")DB={...DB,...c}}catch(e){}
-const save=()=>{try{localStorage.setItem("b5k-app",JSON.stringify(DB))}catch(e){}};
+const store=()=>{try{localStorage.setItem("b5k-app",JSON.stringify(DB))}catch(e){}};
+const save=()=>{store();queueSync()};
+// Tick or untick a plan run, remembering when, so syncing knows which device changed it last
+function setDone(k,v){if(v)DB.done[k]=v;else delete DB.done[k];DB.doneT[k]=Date.now()}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const nextRun=()=>ALL.find(r=>!DB.done[r.key]);
 // Every date you ran (plan runs and custom runs)
@@ -368,6 +372,8 @@ function history(){
   <div class="row" style="margin-top:10px"><button id="copyBk">Copy backup</button><button id="showImp">Restore</button></div>
   <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
   <p class="soft" id="bkMsg" style="font-size:14px"></p>
+  <h2>Sync phone and PC</h2>${SYNC.token?`<p class="soft" style="margin:0" id="syncTxt">${esc(syncLine())}</p><div class="row" style="margin-top:10px"><button id="syncNow">Sync now</button><button id="syncOff">Turn off</button></div>`
+  :`<p class="soft" style="margin:0">Keep your runs the same on every device. It saves them privately on your GitHub.</p><button class="primary" id="syncSetup">Set up sync</button>`}
   <h2>App</h2><p class="soft" style="margin:0">Version ${VER}. Updates install by themselves when you open the app.</p>
   <div class="row" style="margin-top:10px"><button id="updBtn">Check for update</button><button id="verBtn">Version history</button></div>`;
   return h;
@@ -394,6 +400,71 @@ function openHist(i){
   $("sheet").classList.add("open");
   if(r.route&&r.route.length>1)leaflet().then(L=>{const el=$("hmap");if(!el)return;const m=L.map(el,{zoomControl:false});tiles(L).addTo(m);
     const pl=L.polyline(r.route,{color:"#d84a2f",weight:5}).addTo(m);m.fitBounds(pl.getBounds(),{padding:[20,20]})}).catch(()=>{const el=$("hmap");if(el)el.textContent=""});
+}
+// ---------- Sync through a private GitHub gist ----------
+const GFILE="back-to-5k.json";
+let SYNC={};try{SYNC=JSON.parse(localStorage.getItem("b5k-sync")||"{}")||{}}catch(e){}
+const saveSync=()=>{try{localStorage.setItem("b5k-sync",JSON.stringify(SYNC))}catch(e){}};
+function syncLine(){if(SYNC.err)return "Sync problem: "+SYNC.err;if(!SYNC.last)return "Connected. Syncing soon.";
+  const m=Math.round((Date.now()-SYNC.last)/60000);return "Synced "+(m<1?"just now":m===1?"1 minute ago":m<60?m+" minutes ago":dd(new Date(SYNC.last).toISOString()));}
+async function gh(path,opt={}){
+  const r=await fetch("https://api.github.com"+path,{...opt,headers:{Authorization:"Bearer "+SYNC.token,Accept:"application/vnd.github+json",...(opt.body?{"Content-Type":"application/json"}:{})},cache:"no-store"});
+  if(r.status===401)throw new Error("the sync key doesn't work any more. Set up sync again.");
+  if(!r.ok)throw new Error("GitHub said "+r.status);
+  return r.json();
+}
+async function readGist(){const g=await gh("/gists/"+SYNC.id);const f=g.files&&g.files[GFILE];if(!f)return null;
+  let txt=f.content;if(f.truncated){txt=await (await fetch(f.raw_url,{cache:"no-store"})).text()}
+  try{return JSON.parse(txt)}catch(e){return null}}
+function merge(a,b){
+  if(!b)return a;const o={...a};
+  o.gone={...(b.gone||{}),...(a.gone||{})};
+  const byDate={};[...(b.history||[]),...(a.history||[])].forEach(h=>{if(h&&h.date&&!o.gone[h.date])byDate[h.date]=h});
+  o.history=Object.values(byDate).sort((x,y)=>y.date<x.date?-1:1);
+  o.done={};o.doneT={};
+  const keys=new Set([...Object.keys(a.done||{}),...Object.keys(a.doneT||{}),...Object.keys(b.done||{}),...Object.keys(b.doneT||{})]);
+  keys.forEach(k=>{const at=(a.doneT||{})[k]||((a.done||{})[k]?1:0),bt=(b.doneT||{})[k]||((b.done||{})[k]?1:0);
+    const src=bt>at?b:a;if((src.done||{})[k])o.done[k]=src.done[k];o.doneT[k]=Math.max(at,bt)});
+  if((b.schedT||0)>(a.schedT||0)||(!a.sched&&b.sched)){o.sched=b.sched;o.schedT=b.schedT||0}
+  if((b.customT||0)>(a.customT||0)){o.custom=b.custom;o.customT=b.customT}
+  return o;
+}
+let syncing=null,syncTimer=null;
+function queueSync(){if(!SYNC.token)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,2000)}
+function syncNow(){
+  if(!SYNC.token||!SYNC.id)return Promise.resolve();
+  if(syncing)return syncing.then(()=>syncNow());
+  syncing=(async()=>{
+    try{const remote=await readGist();const merged=merge(DB,remote);
+      const before=JSON.stringify(DB);DB=merged;store();
+      const out=JSON.stringify(DB);
+      if(!remote||out!==JSON.stringify(merge(remote,remote)))await gh("/gists/"+SYNC.id,{method:"PATCH",body:JSON.stringify({files:{[GFILE]:{content:out}}})});
+      SYNC.last=Date.now();delete SYNC.err;saveSync();
+      if(out!==before&&!S)render();
+    }catch(e){SYNC.err=String(e.message||e);saveSync()}
+    const t=$("syncTxt");if(t)t.textContent=syncLine();
+  })().finally(()=>{syncing=null});
+  return syncing;
+}
+async function connectSync(token){
+  SYNC={token};
+  const list=await gh("/gists?per_page=100");
+  const found=list.find(g=>g.files&&g.files[GFILE]);
+  if(found)SYNC.id=found.id;
+  else{const g=await gh("/gists",{method:"POST",body:JSON.stringify({description:"Back to 5K app data (private)",public:false,files:{[GFILE]:{content:JSON.stringify(DB)}}})});SYNC.id=g.id}
+  saveSync();await syncNow();
+  return !!found;
+}
+function openSyncSetup(step){
+  if(step===2){$("sheetBody").innerHTML=`<div class="tag">STEP 2 OF 2</div><h1>Paste your key</h1><p class="soft" style="margin:0">Paste the key you just copied from GitHub. It starts with ghp_</p>
+    <textarea id="syncKey" placeholder="ghp_..." style="min-height:60px"></textarea><button class="primary" id="syncGo">Connect</button><p class="soft" id="syncMsg" style="font-size:14px"></p>
+    <button class="textbtn" data-sync1 style="width:100%">Back</button>`}
+  else{$("sheetBody").innerHTML=`<div class="tag">STEP 1 OF 2</div><h1>Make a sync key</h1>
+    <p class="soft" style="margin:0">Tap the button to open GitHub. Set <b>Expiration</b> to <b>No expiration</b>, scroll down, tap <b>Generate token</b>, then copy the key.</p>
+    <p class="soft" style="margin:0">The key can only touch your gists (small private notes). The app keeps your runs in one called back-to-5k.</p>
+    <a class="linkbtn" style="max-width:none;background:var(--ink);color:#111" href="https://github.com/settings/tokens/new?scopes=gist&description=Back%20to%205K%20sync" target="_blank" rel="noopener">Open GitHub</a>
+    <button class="primary" data-sync2>I've copied the key</button><button data-close style="width:100%;margin-top:10px">Cancel</button>`}
+  $("sheet").classList.add("open");
 }
 function showUpdating(title,txt){$("updTitle").textContent=title;$("updTxt").textContent=txt;$("updOver").classList.add("open");$("updBar").style.transition="none";$("updBar").style.width="0";
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$("updBar").style.transition="width 2.6s ease-out";$("updBar").style.width="100%"}))}
@@ -436,7 +507,8 @@ function obRender(){
 function obGrab(){const t=$("obTime");if(t&&t.value)OB.time=t.value;const d=$("obStart");if(d&&d.value)OB.start=d.value<todayStr()?todayStr():d.value}
 function deleteHist(i){
   const r=DB.history[i];if(!r)return;DB.history.splice(i,1);
-  if(r.key&&r.key!=="custom"&&DB.done[r.key]&&!DB.history.some(h=>h.key===r.key&&h.complete))delete DB.done[r.key];
+  DB.gone[r.date]=1;
+  if(r.key&&r.key!=="custom"&&DB.done[r.key]&&!DB.history.some(h=>h.key===r.key&&h.complete))setDone(r.key,null);
   save();closeSheet();render();
 }
 // Custom run: first pick the kind, then (for intervals) set the numbers.
@@ -467,7 +539,7 @@ function pm(field,dir){
   if(field==="run"){const st=c.unit==="mi"?.1:.5;c.run=Math.round(Math.min(c.unit==="mi"?6:60,Math.max(st,c.run+dir*st))*100)/100}
   if(field==="walk")c.walk=Math.min(600,Math.max(0,c.walk+dir*15));
   if(field==="reps")c.reps=Math.min(20,Math.max(1,c.reps+dir));
-  save();openBuild();
+  DB.customT=Date.now();save();openBuild();
 }
 
 // ---------- Voice out ----------
@@ -639,7 +711,7 @@ function finish(complete){
   const runSteps=S.steps.filter(s=>s.type==="run").length;const doneRun=S.steps.slice(0,S.i+(complete?1:0)).filter(s=>s.type==="run").length;
   const counts=complete||S.steps[0].type==="free"||doneRun>=runSteps;
   const entry={key:S.key,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts,route:slim(S.track)};
-  if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)DB.done[S.key]=todayStr()}else entry.label=S.label;
+  if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)setDone(S.key,todayStr())}else entry.label=S.label;
   DB.history.unshift(entry);save();
   say(counts?"Run complete. Well done.":"Run saved.");
   S=null;$("run").classList.remove("open");tab="history";render();
@@ -652,20 +724,28 @@ document.addEventListener("click",ev=>{
   if(b.dataset.tab){tab=b.dataset.tab;render();scrollTo(0,0)}
   else if(b.dataset.start)start(b.dataset.start);
   else if(b.dataset.preview)openPreview(b.dataset.preview);
-  else if(b.dataset.tick){const k=b.dataset.tick;if(DB.done[k])delete DB.done[k];else DB.done[k]=todayStr();save();closeSheet();render()}
+  else if(b.dataset.tick){const k=b.dataset.tick;setDone(k,DB.done[k]?null:todayStr());save();closeSheet();render()}
   else if("close" in b.dataset)closeSheet();
   else if(b.id==="customBtn")openCustom();
   else if("free" in b.dataset)startCustom(true);
   else if("build" in b.dataset)openBuild();
   else if("gocustom" in b.dataset)startCustom(false);
-  else if(b.dataset.unit){const c=DB.custom;if(c.unit!==b.dataset.unit){c.unit=b.dataset.unit;c.run=c.unit==="mi"?.5:3;save()}openBuild()}
+  else if(b.dataset.unit){const c=DB.custom;if(c.unit!==b.dataset.unit){c.unit=b.dataset.unit;c.run=c.unit==="mi"?.5:3;DB.customT=Date.now();save()}openBuild()}
   else if(b.dataset.pm){const [f,d]=b.dataset.pm.split(",");pm(f,+d)}
-  else if(b.dataset.tog){DB.custom[b.dataset.tog]=!DB.custom[b.dataset.tog];save();openBuild()}
+  else if(b.dataset.tog){DB.custom[b.dataset.tog]=!DB.custom[b.dataset.tog];DB.customT=Date.now();save();openBuild()}
   else if(b.dataset.hist)openHist(+b.dataset.hist);
   else if(b.dataset.delask){$("delArea").innerHTML=`<p style="margin:0 0 10px">Delete this run for good?</p><div class="row"><button data-close>Keep it</button><button data-del="${b.dataset.delask}" style="background:var(--red);color:#fff">Yes, delete</button></div>`}
   else if(b.dataset.del)deleteHist(+b.dataset.del);
   else if(b.id==="cancelBtn"||b.id==="cancelPre")cancelRun();
   else if(b.id==="obBtn")openOb();
+  else if(b.id==="syncSetup"||"sync1" in b.dataset)openSyncSetup(1);
+  else if("sync2" in b.dataset)openSyncSetup(2);
+  else if(b.id==="syncGo"){const k=$("syncKey").value.trim();if(!k){$("syncMsg").textContent="Paste the key first.";return}
+    b.textContent="Connecting";b.disabled=true;
+    connectSync(k).then(found=>{$("sheetBody").innerHTML=`<h1>Sync is on</h1><p class="soft">${found?"Found your runs from your other device and joined them up.":"Your runs are saved. Now do the same set up on your other device with the same key."}</p><button class="primary" data-close>Done</button>`;render()})
+      .catch(e=>{SYNC={};saveSync();b.textContent="Connect";b.disabled=false;$("syncMsg").textContent="That didn't work: "+(e.message||e)+" Check the key and try again."})}
+  else if(b.id==="syncNow"){b.textContent="Syncing";syncNow().then(()=>{b.textContent="Sync now"})}
+  else if(b.id==="syncOff"){SYNC={};saveSync();render()}
   else if(b.id==="verBtn")openVersions();
   else if(b.id==="newsOk"){$("newsOver").classList.remove("open");if(!DB.sched)openOb()}
   else if(b.dataset.obday){const d=+b.dataset.obday;OB.days=OB.days.includes(d)?OB.days.filter(x=>x!==d):[...OB.days,d];obRender()}
@@ -674,7 +754,7 @@ document.addEventListener("click",ev=>{
     if(a==="next"){if(OB.step===0&&OB.days.length<2)return;OB.step++;obRender()}
     else if(a==="back"){OB.step--;obRender()}
     else if(a==="close"){$("obOver").classList.remove("open")}
-    else if(a==="save"){DB.sched={days:OB.days,time:OB.time,start:OB.start};save();$("obOver").classList.remove("open");tab="cal";calM=null;calSel=null;render();scrollTo(0,0)}}
+    else if(a==="save"){DB.sched={days:OB.days,time:OB.time,start:OB.start};DB.schedT=Date.now();save();$("obOver").classList.remove("open");tab="cal";calM=null;calSel=null;render();scrollTo(0,0)}}
   else if(b.dataset.cal){const [Y,M]=calM.split("-").map(Number);const d=new Date(Y,M-1+ +b.dataset.cal,1);calM=d.getFullYear()+"-"+pad(d.getMonth()+1);render()}
   else if(b.dataset.day){calSel=b.dataset.day;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);render()}
   else if(b.id==="readyBtn"||b.id==="skipStrava")countdown();
@@ -691,7 +771,7 @@ document.addEventListener("click",ev=>{
   else if(b.id==="copyBk"){navigator.clipboard.writeText(JSON.stringify(DB)).then(()=>$("bkMsg").textContent="Backup copied. Paste it into a note or email to yourself.",()=>$("bkMsg").textContent="Could not copy on this phone.")}
   else if(b.id==="showImp")$("imp").style.display="block";
   else if(b.id==="doImp"){try{const d=JSON.parse($("impTxt").value);if(!d||typeof d.done!=="object"||!Array.isArray(d.history))throw 0;
-    DB={...DB,...d};save();render();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That backup did not look right."}}
+    DB=merge(DB,d);save();render();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That backup did not look right."}}
 });
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 window.addEventListener("beforeunload",e=>{if(S){e.preventDefault();e.returnValue=""}});
@@ -700,6 +780,7 @@ render();
   try{localStorage.setItem("b5k-ver",VER)}catch(e){}
   if(had&&seen!==VER)showNews();else if(!DB.sched)openOb();}
 let swReg=null,pendingReload=false;
+syncNow();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S)syncNow()});
 if("serviceWorker" in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtrl||reloading)return;if(S){pendingReload=true;return}reloading=true;updateThenReload("Getting the newest version of the app.")});
