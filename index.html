@@ -240,8 +240,9 @@ const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%1
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="7";
+const VER="8";
 const VERSIONS=[
+ {v:"8",items:["Simpler sync: one key on your phone, then just open a link on your PC"]},
  {v:"7",items:["Sync your runs between your phone and PC through your GitHub"]},
  {v:"6",items:["New session types: walk runs, pyramids, time intervals, long runs, strides and recovery runs","2 rest days after every long run","Every session still follows the 10% safety rule","The update screen now stays up so you can see it working"]},
  {v:"5",items:["Fixed: the start date you pick is now always your first run, even if it's not one of your usual days","Clearer start question"]},
@@ -372,8 +373,8 @@ function history(){
   <div class="row" style="margin-top:10px"><button id="copyBk">Copy backup</button><button id="showImp">Restore</button></div>
   <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
   <p class="soft" id="bkMsg" style="font-size:14px"></p>
-  <h2>Sync phone and PC</h2>${SYNC.token?`<p class="soft" style="margin:0" id="syncTxt">${esc(syncLine())}</p><div class="row" style="margin-top:10px"><button id="syncNow">Sync now</button><button id="syncOff">Turn off</button></div>`
-  :`<p class="soft" style="margin:0">Keep your runs the same on every device. It saves them privately on your GitHub.</p><button class="primary" id="syncSetup">Set up sync</button>`}
+  <h2>Sync phone and PC</h2>${SYNC.token?`<p class="soft" style="margin:0" id="syncTxt">${esc(syncLine())}</p><div class="row" style="margin-top:10px"><button id="syncNow">Sync now</button><button id="linkPc">Link PC</button><button id="syncOff">Turn off</button></div>`
+  :`<p class="soft" style="margin:0">Keep your runs the same on your phone and PC.</p><button class="primary" id="syncSetup">Turn on sync</button>`}
   <h2>App</h2><p class="soft" style="margin:0">Version ${VER}. Updates install by themselves when you open the app.</p>
   <div class="row" style="margin-top:10px"><button id="updBtn">Check for update</button><button id="verBtn">Version history</button></div>`;
   return h;
@@ -455,16 +456,41 @@ async function connectSync(token){
   saveSync();await syncNow();
   return !!found;
 }
-function openSyncSetup(step){
-  if(step===2){$("sheetBody").innerHTML=`<div class="tag">STEP 2 OF 2</div><h1>Paste your key</h1><p class="soft" style="margin:0">Paste the key you just copied from GitHub. It starts with ghp_</p>
-    <textarea id="syncKey" placeholder="ghp_..." style="min-height:60px"></textarea><button class="primary" id="syncGo">Connect</button><p class="soft" id="syncMsg" style="font-size:14px"></p>
-    <button class="textbtn" data-sync1 style="width:100%">Back</button>`}
-  else{$("sheetBody").innerHTML=`<div class="tag">STEP 1 OF 2</div><h1>Make a sync key</h1>
-    <p class="soft" style="margin:0">Tap the button to open GitHub. Set <b>Expiration</b> to <b>No expiration</b>, scroll down, tap <b>Generate token</b>, then copy the key.</p>
-    <p class="soft" style="margin:0">The key can only touch your gists (small private notes). The app keeps your runs in one called back-to-5k.</p>
-    <a class="linkbtn" style="max-width:none;background:var(--ink);color:#111" href="https://github.com/settings/tokens/new?scopes=gist&description=Back%20to%205K%20sync" target="_blank" rel="noopener">Open GitHub</a>
-    <button class="primary" data-sync2>I've copied the key</button><button data-close style="width:100%;margin-top:10px">Cancel</button>`}
+function openSyncSetup(){
+  $("sheetBody").innerHTML=`<h1>Turn on sync</h1>
+    <p style="margin:0"><b>1.</b> Tap <b>Get key</b>. On GitHub, set Expiration to <b>No expiration</b>, tap <b>Generate token</b>, then <b>copy</b> it.</p>
+    <a class="linkbtn" style="max-width:none;background:var(--ink);color:#111" href="https://github.com/settings/tokens/new?scopes=gist&description=Back%20to%205K%20sync" target="_blank" rel="noopener">Get key</a>
+    <p style="margin:0"><b>2.</b> Come back here and tap <b>Paste key</b>.</p>
+    <button class="primary" id="syncPaste" style="margin-top:0">Paste key</button>
+    <textarea id="syncKey" placeholder="Or paste it here yourself" style="min-height:52px"></textarea>
+    <p class="soft" id="syncMsg" style="font-size:14px;margin:0"></p>
+    <button data-close style="width:100%">Cancel</button>`;
   $("sheet").classList.add("open");
+}
+function syncConnect(k,btn){
+  if(!/^gh[a-z]_\w{20,}$|^github_pat_\w{20,}$/.test(k)){$("syncMsg").textContent="That doesn't look like a GitHub key. It starts with ghp_";return}
+  if(btn){btn.textContent="Connecting";btn.disabled=true}
+  connectSync(k).then(()=>{openLinkSheet(true);render()})
+    .catch(e=>{SYNC={};saveSync();if(btn){btn.textContent="Paste key";btn.disabled=false}$("syncMsg").textContent="That didn't work: "+(e.message||e)})
+}
+const linkURL=()=>location.origin+location.pathname+"#link="+encodeURIComponent(SYNC.token)+"."+encodeURIComponent(SYNC.id);
+function openLinkSheet(first){
+  $("sheetBody").innerHTML=`${first?`<div class="tag">SYNC IS ON</div>`:""}<h1>Link your PC</h1>
+    <p class="soft" style="margin:0">Send this link to yourself (email or a note to self), then open it on your PC. That's it, no setup there.</p>
+    <button class="primary" id="linkShare">Send link</button><p class="soft" id="linkMsg" style="font-size:14px;margin:0"></p>
+    <p class="soft" style="font-size:14px;margin:0">Only send it to yourself. Anyone with the link can see your runs.</p>
+    <button data-close style="width:100%">${first?"Do it later":"Close"}</button>`;
+  $("sheet").classList.add("open");
+}
+// Opening a sync link on another device connects it straight away
+function checkLinkHash(){
+  const m=location.hash.match(/^#link=([^.]+)\.(.+)$/);if(!m)return;
+  window.history.replaceState(null,"",location.pathname);
+  SYNC={token:decodeURIComponent(m[1]),id:decodeURIComponent(m[2])};saveSync();
+  $("sheetBody").innerHTML=`<h1>Linking</h1><p class="soft">Getting your runs.</p>`;$("sheet").classList.add("open");
+  syncNow().then(()=>{$("sheetBody").innerHTML=SYNC.err?`<h1>Couldn't link</h1><p class="soft">${esc(SYNC.err)}</p><button data-close class="primary">OK</button>`
+    :`<h1>Linked</h1><p class="soft">Your runs are here now and will stay in sync.</p><button data-close class="primary">Done</button>`;
+    $("newsOver").classList.remove("open");$("obOver").classList.remove("open");render()});
 }
 function showUpdating(title,txt){$("updTitle").textContent=title;$("updTxt").textContent=txt;$("updOver").classList.add("open");$("updBar").style.transition="none";$("updBar").style.width="0";
   requestAnimationFrame(()=>requestAnimationFrame(()=>{$("updBar").style.transition="width 2.6s ease-out";$("updBar").style.width="100%"}))}
@@ -738,12 +764,14 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.del)deleteHist(+b.dataset.del);
   else if(b.id==="cancelBtn"||b.id==="cancelPre")cancelRun();
   else if(b.id==="obBtn")openOb();
-  else if(b.id==="syncSetup"||"sync1" in b.dataset)openSyncSetup(1);
-  else if("sync2" in b.dataset)openSyncSetup(2);
-  else if(b.id==="syncGo"){const k=$("syncKey").value.trim();if(!k){$("syncMsg").textContent="Paste the key first.";return}
-    b.textContent="Connecting";b.disabled=true;
-    connectSync(k).then(found=>{$("sheetBody").innerHTML=`<h1>Sync is on</h1><p class="soft">${found?"Found your runs from your other device and joined them up.":"Your runs are saved. Now do the same set up on your other device with the same key."}</p><button class="primary" data-close>Done</button>`;render()})
-      .catch(e=>{SYNC={};saveSync();b.textContent="Connect";b.disabled=false;$("syncMsg").textContent="That didn't work: "+(e.message||e)+" Check the key and try again."})}
+  else if(b.id==="syncSetup")openSyncSetup();
+  else if(b.id==="syncPaste"){const typed=$("syncKey").value.trim();if(typed){syncConnect(typed,b);return}
+    (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{t=(t||"").trim();$("syncKey").value=t;syncConnect(t,b)})
+      .catch(()=>{$("syncMsg").textContent="Your phone blocked pasting. Long press the box and paste, then tap Paste key."})}
+  else if(b.id==="linkShare"){const u=linkURL();
+    (navigator.share?navigator.share({title:"Back to 5K sync link",url:u}):navigator.clipboard.writeText(u).then(()=>{$("linkMsg").textContent="Link copied. Paste it somewhere you can open on your PC."}))
+      .catch(()=>{navigator.clipboard&&navigator.clipboard.writeText(u).then(()=>{$("linkMsg").textContent="Link copied."},()=>{})})}
+  else if(b.id==="linkPc")openLinkSheet(false);
   else if(b.id==="syncNow"){b.textContent="Syncing";syncNow().then(()=>{b.textContent="Sync now"})}
   else if(b.id==="syncOff"){SYNC={};saveSync();render()}
   else if(b.id==="verBtn")openVersions();
@@ -780,7 +808,7 @@ render();
   try{localStorage.setItem("b5k-ver",VER)}catch(e){}
   if(had&&seen!==VER)showNews();else if(!DB.sched)openOb();}
 let swReg=null,pendingReload=false;
-syncNow();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S)syncNow()});
+checkLinkHash();window.addEventListener("hashchange",checkLinkHash);syncNow();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S)syncNow()});
 if("serviceWorker" in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
   navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!hadCtrl||reloading)return;if(S){pendingReload=true;return}reloading=true;updateThenReload("Getting the newest version of the app.")});
