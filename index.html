@@ -133,27 +133,71 @@ input[type=date]{font-size:28px}
 .calnav button{min-width:52px}
 .legend{display:flex;gap:16px;font-size:14px;color:var(--soft);margin:8px 0}.legend span{display:flex;align-items:center;gap:6px}
 .when{font-weight:600;color:var(--volt);margin-top:2px}
+.pmapwrap{position:absolute;inset:0}
 #planner{padding:0;background:#000}
-#planner .ptop{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg)}
-.pstat{flex:1;text-align:center;line-height:1.1}.pstat b{font:800 34px "Barlow Condensed",sans-serif}.pstat span{color:var(--soft);margin-left:4px}
-.pstat small{display:block;color:var(--soft);font-size:13px}
-.ptarget{display:block;font-size:13px;color:var(--soft)}.ptarget.ok{color:var(--volt)}
-.pbtn{min-height:48px;padding:0 16px}.pbtn.save{background:var(--red);color:#fff}
-.pmapwrap{flex:1;position:relative;min-height:0}
-#pmap{position:absolute;inset:0;background:#222}
-.pdraw{position:absolute;inset:0;z-index:450;touch-action:none}
-.pside{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
-.pside button{min-height:48px;min-width:64px;font-size:15px;background:rgba(18,20,24,.9);border:1px solid var(--line)}
-.pbusy,.phint{position:absolute;left:10px;right:84px;top:10px;z-index:500;background:rgba(18,20,24,.92);border-radius:12px;padding:10px 12px;font-size:15px;display:none}
-.pbusy{color:var(--volt)}
-.ptoast{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;background:#000d;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+#pmap{position:absolute;inset:0;background:#dfe3e8;touch-action:none}
+#pmap.drawing{cursor:crosshair}#pmap.drawing .leaflet-interactive{cursor:crosshair}
+.glass{background:rgba(20,22,27,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.35);color:#fff}
+.fab{width:52px;height:52px;min-height:52px;border-radius:50%;padding:0;display:grid;place-items:center}
+.fab.save{width:auto;border-radius:26px;padding:0 22px;background:var(--red);border-color:transparent;font-weight:700;font-size:17px}
+.ptop{position:absolute;left:0;right:0;top:0;z-index:800;display:flex;align-items:flex-start;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 0;pointer-events:none}
+.ptop>*{pointer-events:auto}
+.pcard{flex:1;border-radius:20px;padding:7px 12px;text-align:center;line-height:1.1}
+.pcard b{font:800 32px/1 "Barlow Condensed",sans-serif}.pcard .u{color:#aab;margin-left:4px;font-weight:600}
+.pcard small{display:block;color:#aab;font-size:13px;margin-top:2px}.pcard small:empty{display:none}
+.ptarget{display:block;font-size:13px;color:#aab;margin-top:2px}.ptarget.ok{color:var(--volt)}.ptarget:empty{display:none}
+.pside{position:absolute;right:12px;top:calc(82px + env(safe-area-inset-top));z-index:800;display:flex;flex-direction:column;gap:10px}
+.phint{position:absolute;left:12px;right:76px;top:calc(82px + env(safe-area-inset-top));z-index:790;border-radius:16px;padding:12px 14px;font-size:15px;display:none}
+.pbusy{position:absolute;left:50%;top:calc(82px + env(safe-area-inset-top));transform:translate(-50%,-8px);z-index:850;background:var(--volt);color:#111;border-radius:99px;padding:8px 16px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.pbusy.show{opacity:1;transform:translate(-50%,0)}
+.pempty{position:absolute;left:0;right:0;bottom:calc(112px + env(safe-area-inset-bottom));z-index:780;display:flex;justify-content:center;pointer-events:none}
+.pempty button{pointer-events:auto;border-radius:99px;background:var(--volt);color:#111;font-weight:700;padding:0 22px;min-height:50px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.ptoast{position:absolute;left:16px;right:16px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:860;background:rgba(0,0,0,.85);color:#fff;border-radius:14px;padding:10px 14px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 .ptoast.show{opacity:1}
-.pelev{background:var(--bg);padding:0 12px}
-.pbar{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 1fr;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
-.pbar button{min-height:56px;padding:0 4px;font-size:16px}.pbar button.on{background:var(--ink);color:#111}.pbar button:disabled{opacity:.35}
-.pmenu{position:absolute;left:10px;right:10px;bottom:10px;z-index:700;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:none;flex-direction:column;gap:8px;max-height:70%;overflow:auto}
-.pmenu.open{display:flex}.pmenu b{font:800 22px "Barlow Condensed",sans-serif}.pmenu button{width:100%}.pmenu button.on{background:var(--red);color:#fff}.pmenu .ghost{background:none;color:var(--soft)}
-.pmenu input{font:16px Barlow,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);width:100%}
+.pdock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:800;border-radius:26px;padding:6px}
+.pelev{padding:2px 10px 4px}.pelev:empty{display:none}
+.pbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+.pbar button{background:none;min-height:62px;border-radius:20px;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:#e9e9ea}
+.pbar button.on{background:rgba(255,255,255,.13);color:var(--volt)}
+.pbar button:disabled{opacity:.3}
+.pmenu{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:900;border-radius:26px;padding:16px;display:none;flex-direction:column;gap:10px;max-height:75%;overflow:auto}
+.pmenu.open{display:flex}.pmenu b{font:800 24px "Barlow Condensed",sans-serif}
+.pmenu button{width:100%;background:rgba(255,255,255,.08);color:#fff;border-radius:16px}.pmenu button.on{background:var(--red)}.pmenu .ghost{background:none;color:#aab}.pmenu .warn{color:#ff8a73}
+.pmenu input{font:16px Barlow,sans-serif;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;width:100%}
+.pmenu .soft{color:#aab}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mgrid button{min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px}
+.sw{width:44px;height:28px;border-radius:8px;display:block;border:2px solid rgba(255,255,255,.4)}
+.sw-paths{background:linear-gradient(135deg,#f2efe9 40%,#aad3df 40% 55%,#f2efe9 55%)}.sw-streets{background:linear-gradient(135deg,#fff 45%,#f6c66b 45% 55%,#e8e6df 55%)}
+.sw-satellite{background:linear-gradient(135deg,#365a2a,#6b7d4a 50%,#2e4632)}.sw-topo{background:repeating-radial-gradient(circle at 30% 70%,#e9efd9 0 5px,#c9b98d 5px 6px)}
+#pRes button{text-align:left;padding:10px 14px;min-height:48px}
+.hrchip{display:none;align-items:center;gap:4px;padding:4px 10px;border-radius:99px;background:#2a2e36;font-size:14px}.hrchip b{font-size:16px}.hrchip span{opacity:.8;font-size:12px}
+.hrchip.z1,.hrchip.z2{color:#7fb6ff}.hrchip.z3{color:#5fd35f}.hrchip.z4{color:#ffb347}.hrchip.z5{color:#ff6b5a}
+.sumstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}.sumstats div{background:var(--card);border-radius:14px;padding:10px;text-align:center}
+.sumstats b{display:block;font:800 28px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}.sumstats span{font-size:12px;color:var(--soft)}
+.smap{height:220px;border-radius:16px;overflow:hidden;background:#222}
+.splits{display:grid;gap:6px}.sp{display:grid;grid-template-columns:64px minmax(0,1fr) 60px;align-items:center;gap:10px;font-size:15px}.sp i{height:10px;border-radius:99px;background:var(--card2);display:block}
+.sp.best i{background:var(--volt)}.sp b{text-align:right;font-variant-numeric:tabular-nums}
+.feel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.feel button.on{background:var(--red);color:#fff}
+.stv{margin:16px 0 0;min-height:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stv .ok{color:#fc5200;font-weight:700}.stv a{color:var(--ink)}
+.stv .dot{width:10px;height:10px;border-radius:50%;background:#fc5200;animation:sp 1s linear infinite;border:2px dashed #fff}
+.statcard{margin:12px 0 6px}.statcard .sumstats{margin:0 0 12px}.statcard .sumstats div{background:var(--card2)}
+.wkbars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;height:90px;align-items:end}.wkbars div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.wkbars i{width:100%;border-radius:6px 6px 2px 2px;background:var(--red);display:block}.wkbars div:last-child i{background:var(--volt)}.wkbars span{font-size:11px;color:var(--soft)}
+.pbs{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}.pbs div{display:flex;flex-direction:column}.pbs span{font-size:12px;color:var(--soft)}.pbs b{font:800 20px "Barlow Condensed",sans-serif}
+.hrow{display:flex;align-items:center;gap:10px;margin:6px 0}.iconbtn{width:48px;min-height:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+.tophead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tog{width:56px;min-height:32px;height:32px;border-radius:99px;padding:0;background:var(--card2);position:relative;flex:none}
+.tog::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#888;transition:.2s}
+.tog.on{background:var(--red)}.tog.on::after{left:28px;background:#fff}
+.hrline{display:flex;align-items:center;gap:8px;font-weight:600}.hrline svg{color:#ff6b5a}
+.help{margin-top:10px;background:var(--card);border-radius:14px;padding:4px 14px}.help summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.help p{color:var(--soft);margin:0 0 10px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;background:var(--card2);border-radius:12px;padding:12px;font-size:14px}.kv span{color:var(--soft)}.kv b{overflow-wrap:anywhere}
+.sheet input{font:16px Barlow,sans-serif;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);width:100%;margin-top:8px}
+.prerow{width:100%;max-width:340px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:14px;padding:10px 14px;text-align:left}
+.prerow button{min-height:44px;font-size:15px}
+.count .prerow b,.count .prerow span{font:600 16px/1.3 Barlow,sans-serif;color:var(--ink)}.count .prerow b{font-weight:700;white-space:nowrap}.count .prerow .hrline svg{color:#ff6b5a}
+.pre h1{font-size:34px;text-align:center}
 .mile{background:#111;color:#fff;border:2px solid #fff;border-radius:50%;font:800 13px/20px Barlow,sans-serif;text-align:center}
 .routebar{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(18,20,24,.88);border-radius:10px;padding:6px 10px;font-weight:600;display:none}
 .routebar.off{background:var(--red);color:#fff}
@@ -174,18 +218,20 @@ input[type=date]{font-size:28px}
   <button data-tab="history">History</button>
 </nav>
 
-<div class="over" id="planner">
-  <div class="ptop"><button class="pbtn" id="pBack">Back</button>
-    <div class="pstat"><b id="pDist">0.00</b><span>mi</span><small id="pClimb"></small><span id="pTarget" class="ptarget"></span></div>
-    <button class="pbtn save" id="pSave">Save</button></div>
-  <div class="pmapwrap"><div id="pmap"></div><div class="pdraw" id="pDraw"></div>
-    <div class="pside"><button id="pLayers">Map</button><button id="pLocate">Me</button><button id="pFind">Find</button></div>
-    <div class="phint" id="pHint">Draw with one finger. It snaps to paths. Tap to add a point. Two fingers move and zoom.</div>
-    <div class="pbusy" id="pBusy">Snapping to paths</div>
-    <div class="ptoast" id="pToast"></div><div class="pmenu" id="pMenu"></div></div>
-  <div class="pelev" id="pElev"></div>
-  <div class="pbar"><button id="pMode" class="on">Draw</button><button id="pUndo">Undo</button><button id="pRedo">Redo</button><button id="pSnap" class="on">Snap on</button><button id="pMore">More</button></div>
-</div>
+<div class="over" id="planner"><div class="pmapwrap"><div id="pmap"></div>
+  <div class="ptop"><button class="fab glass" id="pBack" aria-label="Back" data-ico="back"></button>
+    <div class="pcard glass"><div><b id="pDist">0.00</b><span class="u">mi</span></div><small id="pClimb"></small><span id="pTarget" class="ptarget"></span></div>
+    <button class="fab glass save" id="pSave">Save</button></div>
+  <div class="pside"><button class="fab glass" id="pLayers" aria-label="Map type" data-ico="layers"></button><button class="fab glass" id="pLocate" aria-label="Find me" data-ico="me"></button><button class="fab glass" id="pFind" aria-label="Search" data-ico="find"></button></div>
+  <div class="phint glass" id="pHint">Draw your route with one finger. It snaps to paths. Tap to add a point. Pinch with two fingers to zoom.</div>
+  <div class="pbusy" id="pBusy">Snapping to paths</div>
+  <div class="pempty" id="pEmpty"><button data-pa="loopme" data-ico="loop">Make a loop for me</button></div>
+  <div class="ptoast" id="pToast"></div>
+  <div class="pdock glass"><div class="pelev" id="pElev"></div>
+    <div class="pbar"><button id="pMode" class="on"></button><button id="pUndo" data-ico="undo"><span>Undo</span></button><button id="pRedo" data-ico="redo"><span>Redo</span></button><button id="pSnap" class="on" data-ico="snap"><span>Snap on</span></button><button id="pMore" data-ico="more"><span>More</span></button></div></div>
+  <div class="pmenu glass" id="pMenu"></div>
+</div></div>
+<div class="over" id="sumOver"><div class="in" id="sumIn"></div></div>
 <div class="over" id="updOver"><div class="in" style="text-align:center"><div class="spin" id="updSpin"></div><h1 id="updTitle">Updating</h1><p class="soft" id="updTxt">Getting the newest version of the app.</p><div class="bar" style="height:12px"><i id="updBar" style="width:0"></i></div></div></div>
 <div class="over" id="newsOver"><div class="in" id="newsIn"></div></div>
 <div class="over" id="obOver"><div class="in" id="obIn"></div></div>
@@ -194,6 +240,7 @@ input[type=date]{font-size:28px}
 <section id="run" aria-live="polite">
   <div class="rtop">
     <span id="rTitle">Week 3, Run 1</span>
+    <span class="hrchip" id="hrChip"></span>
     <span class="gps" id="gps"><i></i><span id="gpsTxt">GPS</span></span>
     <button class="mic" id="micBtn">Voice off</button>
   </div>
@@ -211,7 +258,7 @@ input[type=date]{font-size:28px}
   <div class="stats">
     <div><b id="sTime">0:00</b><span>time</span></div>
     <div><b id="sDist">0.00</b><span>miles</span></div>
-    <div><b id="sStep">1/5</b><span>step</span></div>
+    <div><b id="sStep">--</b><span id="sPaceL">pace /mi</span></div>
   </div>
   <div class="ctrl">
     <button id="skipBtn">Skip step</button>
@@ -219,12 +266,11 @@ input[type=date]{font-size:28px}
     <button id="endBtn">End</button>
   </div>
   <div class="count pre" id="pre">
-    <div class="tag">BEFORE YOU START</div>
-    <h1>Start Strava</h1>
-    <p class="soft">Open Strava, tap Record and start it. Then come back here.</p>
-    <a class="linkbtn" id="stravaLink" href="intent://record#Intent;scheme=strava;package=com.strava;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.strava;end">Open Strava</a>
-    <button class="primary" id="readyBtn">Strava is recording. Start</button>
-    <button class="textbtn" id="skipStrava">Skip Strava this time</button>
+    <div class="tag">READY?</div>
+    <h1 id="preTitle">Ready to run</h1>
+    <div id="preStrava" class="prerow"></div>
+    <div id="preHr" class="prerow"></div>
+    <button class="primary" id="readyBtn">Start</button>
     <button class="textbtn" id="cancelPre">Cancel</button>
   </div>
   <div class="count" id="count"><p>Get ready</p><b id="countN">5</b><button id="cancelBtn">Cancel</button></div>
@@ -280,8 +326,9 @@ const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%1
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="9";
+const VER="10";
 const VERSIONS=[
+ {v:"10",items:["Route planner rebuilt: draw straight on the map, smooth pinch zoom, sharper maps, new look","Make a loop for me: pick a distance and it plans a loop on paths","Live pace, spoken mile splits and a run summary with map, splits and how it felt","Progress: weekly miles, streak, longest run and fastest mile","Strava: send runs automatically and bring in runs from your watch","Heart rate from Garmin, Whoop or a chest strap over Bluetooth, with zones","New Settings page"]},
  {v:"9",items:["Route planner: draw with your finger and it snaps to paths and roads","Satellite and topo maps, mile markers, climb and a height chart","Undo, redo, loop back, out and back, reverse, find a place","Pick a saved route (or plan one) before any run","Your route shows on the live map, and it tells you if you go off it","Import and export GPX, and routes sync between devices"]},
  {v:"8",items:["Simpler sync: one key on your phone, then just open a link on your PC"]},
  {v:"7",items:["Sync your runs between your phone and PC through your GitHub"]},
@@ -354,7 +401,7 @@ const stepsList=raw=>stepsOf(buildSteps(raw));
 function today(){
   const nx=nextRun();const count=Object.keys(DB.done).length;
   const pct=Math.round((6+count)/(6+ALL.length)*100);
-  let h=`<h1>Back to 5K</h1><div class="soft">${count} of ${ALL.length} runs done</div><div class="bar"><i style="width:${pct}%"></i></div>`;
+  let h=`<div class="tophead"><h1>Back to 5K</h1><button class="iconbtn" data-tab="settings" aria-label="Settings">${ico("gear")}</button></div><div class="soft">${count} of ${ALL.length} runs done</div><div class="bar"><i style="width:${pct}%"></i></div>`;
   const customBtn=`<button id="customBtn" style="width:100%;margin-top:14px">Custom run</button>`;
   if(!nx)return h+`<div class="card" style="margin-top:16px"><div class="big">5K</div><p>Plan complete. Every run done.</p></div>`+customBtn;
   const sch=schedule();const when=sch[0]&&sch[0].r.key===nx.key?sch[0].date:null;const isToday=when===todayStr();
@@ -404,22 +451,13 @@ function calendar(){
 }
 function history(){
   const H=DB.history;
-  let h=`<h1>History</h1>`;
-  if(!H.length)h+=`<p class="soft">No runs tracked yet. Your runs show here after you finish one.</p>`;
-  else{const tot=H.reduce((a,r)=>a+r.dist,0);
-    h+=`<p class="soft">${H.length} run${H.length===1?"":"s"} · ${f2(tot)} miles in total · tap a run to delete it</p>`+H.map((r,i)=>{const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"";
-      return `<button class="hist" data-hist="${i}"><div><b>${esc(histName(r))}</b><div class="soft" style="font-size:14px">${esc(dd(r.date))}${r.complete?"":" · ended early"}</div></div><div class="r"><b>${esc(clock(r.sec))}</b><div class="soft" style="font-size:14px">${esc(f2(r.dist))} mi ${p?"· "+esc(p):""}</div></div></button>`}).join("")}
-  h+=`<h2>Backup</h2><p class="soft" style="margin:0">Your runs are saved on this phone. Copy a backup now and then, just in case.</p>
-  <div class="row" style="margin-top:10px"><button id="copyBk">Copy backup</button><button id="showImp">Restore</button></div>
-  <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
-  <p class="soft" id="bkMsg" style="font-size:14px"></p>
-  <h2>Sync phone and PC</h2>${SYNC.token?`<p class="soft" style="margin:0" id="syncTxt">${esc(syncLine())}</p><div class="row" style="margin-top:10px"><button id="syncNow">Sync now</button><button id="linkPc">Link PC</button><button id="syncOff">Turn off</button></div>`
-  :`<p class="soft" style="margin:0">Keep your runs the same on your phone and PC.</p><button class="primary" id="syncSetup">Turn on sync</button>`}
-  <h2>App</h2><p class="soft" style="margin:0">Version ${VER}. Updates install by themselves when you open the app.</p>
-  <div class="row" style="margin-top:10px"><button id="updBtn">Check for update</button><button id="verBtn">Version history</button></div>`;
+  let h=`<div class="tophead"><h1>History</h1><button class="iconbtn" data-tab="settings" aria-label="Settings">${ico("gear")}</button></div>`+statsCard();
+  if(!H.length)h+=`<p class="soft">No runs yet. Your runs show here after you finish one${stravaOn()?", and runs from Strava come in too":""}.</p>`;
+  else h+=`<h2>Runs</h2>`+H.map((r,i)=>{const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"";
+      return `<button class="hist" data-hist="${i}"><div><b>${esc(histName(r))}</b><div class="soft" style="font-size:14px">${esc(dd(r.date))}${r.complete?"":" · ended early"}${r.src?" · "+esc(r.src):""}</div></div><div class="r"><b>${esc(clock(r.sec))}</b><div class="soft" style="font-size:14px">${esc(f2(r.dist))} mi ${p?"· "+esc(p):""}</div></div></button>`}).join("");
   return h;
 }
-function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():tab==="cal"?calendar():tab==="routes"?routesView():history();
+function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():tab==="cal"?calendar():tab==="routes"?routesView():tab==="settings"?settingsView():history();if(tab==="settings")hrShow();
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function openPreview(k){
   const r=byKey(k);const d=DB.done[k];
@@ -430,10 +468,14 @@ function openPreview(k){
   $("sheet").classList.add("open");
 }
 const closeSheet=()=>$("sheet").classList.remove("open");
-const histName=r=>r.key==="custom"?(r.label||"Custom run"):"Week "+r.w+", Run "+r.n;
+const histName=r=>r.w&&r.n&&r.key!=="custom"&&r.key!=="strava"?"Week "+r.w+", Run "+r.n:(r.label||"Custom run");
 function openHist(i){
   const r=DB.history[i];if(!r)return;const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"no pace";
-  $("sheetBody").innerHTML=`<div class="tag">${esc(dd(r.date).toUpperCase())}</div><h1>${esc(histName(r))}</h1>${r.routeName?`<div class="soft">Route: ${esc(r.routeName)}</div>`:""}
+  $("sheetBody").innerHTML=`<div class="tag">${esc(dd(r.date).toUpperCase())}</div><h1>${esc(histName(r))}</h1>${r.routeName?`<div class="soft">Route: ${esc(r.routeName)}</div>`:""}${r.src?`<div class="soft">From ${esc(r.src)} via Strava</div>`:""}
+  ${r.hrAvg?`<div class="soft">Heart rate: ${esc(r.hrAvg)} avg, ${esc(r.hrMax||"")} max</div>`:""}${r.feel?`<div class="soft">Felt: ${esc(r.feel)}</div>`:""}
+  ${r.key==="strava"&&!r.w&&nextRun()?`<button data-countplan="${i}" style="width:100%;margin-top:10px">Count as Week ${nextRun().w}, Run ${nextRun().n}</button>`:""}
+  ${r.splits&&r.splits.length?`<button data-sumhist="${i}" style="width:100%;margin-top:10px">See splits</button>`:""}
+  ${r.stravaId?`<a class="soft" style="display:block;margin-top:8px" href="https://www.strava.com/activities/${encodeURIComponent(r.stravaId)}" target="_blank" rel="noopener">Open on Strava</a>`:""}
   <div class="stats" style="margin:16px 0"><div><b>${esc(clock(r.sec))}</b><span>time</span></div><div><b>${esc(f2(r.dist))}</b><span>miles</span></div><div><b style="font-size:22px">${esc(p)}</b><span>pace</span></div></div>
   ${r.route&&r.route.length>1?'<div id="hmap"></div>':""}
   <div id="delArea"><button data-delask="${i}" style="width:100%;background:var(--card2);color:#ff8a73">Delete this run</button></div>
@@ -640,7 +682,7 @@ function onPos(p){
     if(d/dt*1609.34>7)return; // faster than 25 km/h is a GPS jump
     if(d*1609.34<Math.max(2,acc/4))return; // ignore jitter while standing
     S.dist+=d;S.gpsDist=true}
-  S.lastPt=pt;S.track.push([pt.lat,pt.lon]);routeFollow([pt.lat,pt.lon]);drawRoute();
+  S.lastPt=pt;S.track.push([pt.lat,pt.lon]);S.tt.push([pt.t,hrLive()?HR.bpm:0]);routeFollow([pt.lat,pt.lon]);drawRoute();
 }
 // ---------- Live map ----------
 let rmap=null,rline=null,rdot=null,rplan=null;
@@ -707,15 +749,24 @@ let countT=null;
 function launch(o){if(o.route!==undefined)return launchNow(o);pickRoute(o)}
 function launchNow(o){
   closeSheet();
-  S={...o,i:0,acc:0,t0:Date.now(),started:Date.now(),paused:false,counting:true,dist:0,estDist:0,gpsDist:false,lastPt:null,stepT:0,stepD:0,cues:{},track:[],seen:null};
+  S={...o,i:0,acc:0,t0:Date.now(),started:Date.now(),paused:false,counting:true,dist:0,estDist:0,gpsDist:false,lastPt:null,stepT:0,stepD:0,cues:{},track:[],tt:[],seen:null,splits:[],pbuf:[],hrS:0,hrN:0,hrMax:0,hrT:0};
   if(rline)rline.setLatLngs([]);
   S.rpts=o.route?routePts(o.route):null;if(S.rpts){S.rcum=cumMi(S.rpts);S.rIdx=0;S.rProg=0;S.offN=0;S.offSaid=false;S.fitted=false}
   if(rplan)rplan.setLatLngs(S.rpts||[]);$("mRoute").style.display="none";
   $("rTitle").textContent=o.title+(o.route?" · "+o.route.name:"");$("endConfirm").classList.remove("open");
   $("skipBtn").style.visibility=S.steps[0].type==="free"?"hidden":"visible";
   $("run").classList.add("open");$("pauseBtn").textContent="Pause";$("pauseBtn").classList.remove("paused");$("run").classList.remove("paused");
-  gpsStart();wake();update();
+  gpsStart();wake();update();preFill();
   $("pre").classList.add("open");
+}
+function preFill(){
+  $("preTitle").textContent=S.title;
+  const ps=$("preStrava");
+  if(stravaOn()&&!SET.stravaPrompt){ps.innerHTML=`<span>${SET.autoUp?"Goes to Strava when you finish":"Strava connected"}</span><b style="color:#fc5200">Strava</b>`}
+  else ps.innerHTML=`<span>Recording on Strava too?</span><a class="linkbtn" style="width:auto;min-height:44px;padding:0 16px;font-size:16px" href="intent://record#Intent;scheme=strava;package=com.strava;S.browser_fallback_url=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dcom.strava;end">Open Strava</a>`;
+  const ph=$("preHr");
+  if(!navigator.bluetooth)ph.style.display="none";
+  else{ph.style.display="flex";ph.innerHTML=HR.dev?`<span class="hrline">${ico("heart",18)}${esc(HR.name)}</span><b>${hrLive()?HR.bpm+" bpm":"waiting"}</b>`:`<span>Heart rate from a watch or strap</span><button id="preHrBtn">Connect</button>`}
 }
 function countdown(){
   $("pre").classList.remove("open");
@@ -731,7 +782,8 @@ function begin(){
   let lastT=Date.now();
   tick=setInterval(()=>{const now=Date.now();
     if(!S.paused&&S.steps[S.i].type!=="walk")S.estDist+=(now-lastT)/1000/(DB.pace*60);
-    lastT=now;update()},250);
+    if(!S.paused&&hrLive()&&now-S.hrT>=1000){S.hrT=now;S.hrS+=HR.bpm;S.hrN++;S.hrMax=Math.max(S.hrMax,HR.bpm)}
+    lastT=now;update();hrShow()},250);
 }
 function announce(){const s=S.steps[S.i];
   let t=s.type==="free"?"Go. Run at an easy pace. Say finish or tap End when you're done."
@@ -760,7 +812,13 @@ function update(){
   $("mMode").textContent=isRun?"RUN":"WALK";$("mLeft").textContent=s.type==="free"?D.toFixed(2)+" mi":s.sec?leftTxt:leftTxt+" mi";
   $("rStepBar").style.width=Math.min(100,Math.max(0,frac*100))+"%";
   $("rNext").textContent=s.type==="free"?"Tap End when you're done":n?"Next: "+stepWord(n):"Last step";
-  $("sTime").textContent=clock(e);$("sDist").textContent=D.toFixed(2);$("sStep").textContent=(S.i+1)+"/"+S.steps.length;
+  $("sTime").textContent=clock(e);$("sDist").textContent=D.toFixed(2);
+  // Pace over the last 30 seconds, and a spoken split every mile
+  S.pbuf.push([e,D]);while(S.pbuf.length>2&&e-S.pbuf[0][0]>30)S.pbuf.shift();
+  const [e0,d0]=S.pbuf[0];const cur=D-d0>0.004&&e-e0>8?(e-e0)/(D-d0):0;
+  $("sStep").textContent=S.paused?"--":cur&&cur<3600?clock(cur):"--";
+  if(D>=S.splits.length+1&&!S.counting){const t=e-(S.splits.length?S.splits[S.splits.length-1]:0);S.splits.push(e);
+    if(SET.splits)setTimeout(()=>say(`Mile ${S.splits.length}. ${Math.floor(t/60)} minutes ${Math.round(t%60)} seconds.`+(hrLive()?` Heart rate ${HR.bpm}.`:"")),1800)}
   if(Date.now()-lastFix>15000&&watchId!==null&&!S.gpsDist)setGps("bad","No GPS yet");
 }
 function advance(){
@@ -784,30 +842,29 @@ function finish(complete){
   clearInterval(tick);gpsStop();micOff();try{lock&&lock.release()}catch(x){}
   const runSteps=S.steps.filter(s=>s.type==="run").length;const doneRun=S.steps.slice(0,S.i+(complete?1:0)).filter(s=>s.type==="run").length;
   const counts=complete||S.steps[0].type==="free"||doneRun>=runSteps;
-  const entry={key:S.key,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts,route:slim(S.track)};if(S.route)entry.routeName=S.route.name;
+  const entry={key:S.key,date:new Date(S.started).toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts,route:slim(S.track),splits:S.splits.map(x=>Math.round(x))};if(S.route)entry.routeName=S.route.name;
+  if(S.hrN){entry.hrAvg=Math.round(S.hrS/S.hrN);entry.hrMax=S.hrMax}
   if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)setDone(S.key,todayStr())}else entry.label=S.label;
   DB.history.unshift(entry);save();
   say(counts?"Run complete. Well done.":"Run saved.");
-  S=null;$("run").classList.remove("open");tab="history";render();
+  const ctx={track:S.track,tt:S.tt,rpts:S.rpts};
+  S=null;$("run").classList.remove("open");tab="history";render();openSummary(entry,ctx);
   if(pendingReload)updateThenReload("Your run is saved. Getting the newest version.");
 }
 
 // ---------- Map layers ----------
 const LAYERS={
- streets:{n:"Streets",u:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",a:"&copy; OpenStreetMap",nz:19},
- satellite:{n:"Satellite",u:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",a:"Esri, Maxar, Earthstar Geographics",nz:18,
-   over:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"},
+ paths:{n:"Paths",u:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",a:"&copy; OpenStreetMap",nz:19},
+ streets:{n:"Streets",u:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",a:"Esri, HERE, OpenStreetMap",nz:19,r:true},
+ satellite:{n:"Satellite",u:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",a:"Esri, Maxar, Earthstar Geographics",nz:19,r:true,
+   over:["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}","https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"]},
  topo:{n:"Topo",u:"https://tile.opentopomap.org/{z}/{x}/{y}.png",a:"&copy; OpenTopoMap (CC-BY-SA), OpenStreetMap",nz:17}};
-const layerKey=()=>{const k=localStorage.getItem("b5k-layer");return LAYERS[k]?k:"streets"};
-function setLayer(map,L,key){
-  if(map._b5k)map.removeLayer(map._b5k);
-  const d=LAYERS[key],g=L.layerGroup([L.tileLayer(d.u,{maxNativeZoom:d.nz,maxZoom:20,attribution:d.a})]);
-  if(d.over)g.addLayer(L.tileLayer(d.over,{maxNativeZoom:18,maxZoom:20,opacity:.9}));
-  g.addTo(map);map._b5k=g;
-}
-const tiles=L=>{const d=LAYERS[layerKey()],g=L.layerGroup([L.tileLayer(d.u,{maxNativeZoom:d.nz,maxZoom:20,attribution:d.a})]);
-  if(d.over)g.addLayer(L.tileLayer(d.over,{maxNativeZoom:18,maxZoom:20,opacity:.9}));return g};
-
+const layerKey=()=>{const k=localStorage.getItem("b5k-layer");return LAYERS[k]?k:"paths"};
+// Sharp tiles: whole number zoom levels, and double detail tiles on phone screens where the server has them
+function layerGroup(L,key){const d=LAYERS[key],o={maxNativeZoom:d.nz,maxZoom:20,attribution:d.a,detectRetina:!!d.r,keepBuffer:4,updateWhenZooming:false};
+  const g=L.layerGroup([L.tileLayer(d.u,o)]);(d.over||[]).forEach(u=>g.addLayer(L.tileLayer(u,{maxNativeZoom:18,maxZoom:20,detectRetina:true,keepBuffer:4,updateWhenZooming:false})));return g}
+function setLayer(map,L,key){if(map._b5k)map.removeLayer(map._b5k);map._b5k=layerGroup(L,key).addTo(map)}
+const tiles=L=>layerGroup(L,layerKey());
 // ---------- Geometry ----------
 const llMi=(a,b)=>hav({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]});
 const lineMi=pts=>{let d=0;for(let i=1;i<pts.length;i++)d+=llMi(pts[i-1],pts[i]);return d};
@@ -875,116 +932,167 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function sessionMiles(steps){let m=0;for(const s of steps){if(s.type==="free")continue;if(s.mi)m+=s.mi;else if(s.type==="run")m+=s.sec/60/DB.pace;else m+=s.sec/60/20}return m}
 
 // ---------- Route planner ----------
+const ICON={
+ draw:'<path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/>',
+ move:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+ undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
+ redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
+ snap:'<path d="M6 3v8a6 6 0 0012 0V3"/><path d="M6 7h4M14 7h4"/>',
+ more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+ layers:'<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+ me:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+ find:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+ loop:'<path d="M4 12a8 8 0 1014-5.3"/><path d="M18 2v5h-5"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ heart:'<path d="M12 20s-7-4.4-9-9a5 5 0 019-3 5 5 0 019 3c-2 4.6-9 9-9 9z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+const ico=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||24}" height="${s||24}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
 let P=null,pmap=null,pl={};
 function openPlanner(opts){
   P={opts,R:{start:null,segs:[]},undo:[],redo:[],snap:localStorage.getItem("b5k-snap")!=="off",mode:"draw",busy:0,chain:Promise.resolve(),dirty:false,elev:null,name:opts.edit?opts.edit.name:""};
   if(opts.edit){const pts=routePts(opts.edit);P.R={start:pts[0],segs:[pts]}}
   $("planner").classList.add("open");pMenu(null);
-  $("pHint").style.display=opts.edit||localStorage.getItem("b5k-drew")?"none":"block";
-  $("pSnap").classList.toggle("on",P.snap);$("pSnap").textContent=P.snap?"Snap on":"Snap off";
-  setMode("draw");
+  $("pHint").style.display=opts.edit||localStorage.getItem("b5k-drew2")?"none":"block";
+  snapBtn();setMode("draw");
   leaflet().then(L=>{
-    if(!pmap){pmap=L.map("pmap",{zoomControl:false,zoomSnap:0,zoomDelta:.5});setLayer(pmap,L,layerKey());
-      pl.out=L.polyline([],{color:"#fff",weight:10,opacity:.9}).addTo(pmap);pl.line=L.polyline([],{color:"#ff5a36",weight:6}).addTo(pmap);
-      pl.tmp=L.polyline([],{color:"#d6f24b",weight:4,dashArray:"6 8"}).addTo(pmap);pl.marks=L.layerGroup().addTo(pmap);
-      pl.me=L.circleMarker([0,0],{radius:7,color:"#fff",weight:3,fillColor:"#2f80ff",fillOpacity:1});
+    if(!pmap){pmap=L.map("pmap",{zoomControl:false,doubleClickZoom:false,boxZoom:false,keyboard:false,bounceAtZoomLimits:false,maxZoom:20});setLayer(pmap,L,layerKey());
+      pl.out=L.polyline([],{color:"#fff",weight:10,opacity:.95,interactive:false}).addTo(pmap);
+      pl.line=L.polyline([],{color:"#ff5a36",weight:6,interactive:false}).addTo(pmap);
+      pl.pend=L.polyline([],{color:"#d6f24b",weight:5,opacity:.9,dashArray:"2 9",interactive:false}).addTo(pmap);
+      pl.tmp=L.polyline([],{color:"#d6f24b",weight:5,interactive:false}).addTo(pmap);
+      pl.marks=L.layerGroup().addTo(pmap);
+      pl.me=L.circleMarker([0,0],{radius:8,color:"#fff",weight:3,fillColor:"#2f80ff",fillOpacity:1,interactive:false});
       pmap.on("click",e=>{if(P&&P.mode==="move")addPoint([e.latlng.lat,e.latlng.lng])});
       bindDraw(L);
     }
     setMode(P.mode);
     setTimeout(()=>{pmap.invalidateSize();
-      if(opts.edit){pmap.fitBounds(L.polyline(routePts(opts.edit)).getBounds(),{padding:[40,40]})}
-      else{const last=DB.lastPos||[51.996,-0.758];pmap.setView(last,16);locate(true)}
+      if(opts.edit)pmap.fitBounds(L.polyline(routePts(opts.edit)).getBounds(),{padding:[60,60]});
+      else{pmap.setView(DB.lastPos||[51.996,-0.758],16);locate(true)}
       pDraw()},60);
   }).catch(()=>toast("The map needs internet."));
 }
+function snapBtn(){const b=$("pSnap");b.classList.toggle("on",P.snap);b.querySelector("span").textContent=P.snap?"Snap on":"Snap off"}
 function locate(quiet){
   if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];DB.lastPos=[+ll[0].toFixed(4),+ll[1].toFixed(4)];store();
-    if(!pmap)return;pl.me.setLatLng(ll).addTo(pmap);if(!quiet||!P.R.start)pmap.setView(ll,Math.max(pmap.getZoom(),16))},()=>{if(!quiet)toast("Couldn't find you. Check location is on.")},{enableHighAccuracy:true,timeout:8000});
+    if(!pmap||!P)return;pl.me.setLatLng(ll).addTo(pmap);if(!quiet||!P.R.start)pmap.setView(ll,Math.max(pmap.getZoom(),16))},
+    ()=>{if(!quiet)toast("Couldn't find you. Check location is on.")},{enableHighAccuracy:true,timeout:8000,maximumAge:30000});
 }
 const full=()=>P.R.start?[P.R.start,...P.R.segs.flatMap(s=>s.slice(1))]:[];
 const lastPt=()=>{const s=P.R.segs[P.R.segs.length-1];return s?s[s.length-1]:P.R.start};
 function snapshot(){P.undo.push(JSON.stringify(P.R));if(P.undo.length>80)P.undo.shift();P.redo=[];P.dirty=true}
-function busy(n){P.busy+=n;$("pBusy").style.display=P.busy>0?"block":"none"}
+function busy(n){P.busy=Math.max(0,P.busy+n);$("pBusy").classList.toggle("show",P.busy>0)}
 function queue(fn){P.chain=P.chain.then(fn).catch(e=>{console.warn(e)});return P.chain}
-function toast(t){const el=$("pToast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
+function toast(t){const el=$("pToast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3000)}
+function drew(){localStorage.setItem("b5k-drew2","1");$("pHint").style.display="none"}
 function addPoint(ll){
-  localStorage.setItem("b5k-drew","1");$("pHint").style.display="none";
+  drew();
   queue(async()=>{
     if(!P.R.start){snapshot();P.R.start=ll;pDraw();return}
-    const end=lastPt();let seg=null;
+    const end=lastPt();let seg=null;pl.pend.setLatLngs([end,ll]);
     if(P.snap){busy(1);try{const leg=await routeLeg(end,ll);if(leg&&leg.length>1)seg=[end,...leg]}catch(e){}busy(-1);if(!seg)toast("Couldn't snap that bit, so it's a straight line.")}
-    snapshot();P.R.segs.push(seg||[end,ll]);pDraw();
+    pl.pend.setLatLngs([]);snapshot();P.R.segs.push(seg||[end,ll]);pDraw();
   });
 }
 function addStroke(lls){
-  localStorage.setItem("b5k-drew","1");$("pHint").style.display="none";
+  drew();
+  // Keep points at least 3 m apart (measured from the last point kept)
+  const raw=[];for(const p of lls)if(!raw.length||llMi(raw[raw.length-1],p)*1609>=3)raw.push(p);
+  if(raw.length<2)return addPoint(lls[lls.length-1]);
+  pl.pend.setLatLngs(P.R.start?[lastPt(),...raw]:raw);
   queue(async()=>{
-    let pts=lls.filter((p,i)=>!i||llMi(lls[i-1],p)*1609>=4);if(pts.length<2)return;
-    pts=simplify(pts,4);let e=4;while(pts.length>250){e*=1.6;pts=simplify(pts,e)}
+    let pts=simplify(raw,3);let e=3;while(pts.length>250){e*=1.6;pts=simplify(raw,e)}
     const first=!P.R.start;const start=first?pts[0]:lastPt();
-    // Carry on from the end of the route; join up first if you started drawing somewhere else
     let seg=[start];
-    if(!first&&llMi(start,pts[0])*1609>40){let link=null;if(P.snap){busy(1);try{link=await routeLeg(start,pts[0])}catch(x){}busy(-1)}seg.push(...(link&&link.length>1?link:[pts[0]]))}
+    // Carry on from the end of the route, joining up first if you started drawing somewhere else
+    if(!first&&llMi(start,pts[0])*1609>35){let link=null;if(P.snap){busy(1);try{link=await routeLeg(start,pts[0])}catch(x){}busy(-1)}seg.push(...(link&&link.length>1?link:[pts[0]]))}
     let body=null;
     if(P.snap){busy(1);try{const tr=await traceLeg([seg[seg.length-1],...pts]);if(tr&&tr.length>1)body=tr}catch(x){}busy(-1);if(!body)toast("Couldn't snap that bit, so it follows your finger.")}
     seg.push(...(body||pts));
-    snapshot();if(first)P.R.start=seg[0];P.R.segs.push(seg);pDraw();
+    pl.pend.setLatLngs([]);snapshot();if(first)P.R.start=seg[0];P.R.segs.push(seg);pDraw();
   });
 }
 function pDraw(){
-  if(!pmap||!window.L)return;const pts=full();
+  if(!pmap||!window.L||!P)return;const pts=full();
   pl.line.setLatLngs(pts);pl.out.setLatLngs(pts);pl.marks.clearLayers();
   if(pts.length){
-    L.circleMarker(pts[0],{radius:9,color:"#fff",weight:3,fillColor:"#2ecc71",fillOpacity:1}).addTo(pl.marks);
-    if(pts.length>1)L.circleMarker(pts[pts.length-1],{radius:9,color:"#fff",weight:3,fillColor:"#111",fillOpacity:1}).addTo(pl.marks);
+    L.circleMarker(pts[0],{radius:9,color:"#fff",weight:3,fillColor:"#2ecc71",fillOpacity:1,interactive:false}).addTo(pl.marks);
+    if(pts.length>1)L.circleMarker(pts[pts.length-1],{radius:9,color:"#fff",weight:3,fillColor:"#111",fillOpacity:1,interactive:false}).addTo(pl.marks);
     const c=cumMi(pts);let m=1;
     for(let i=1;i<pts.length&&m<50;i++)while(c[i]>=m){const f=(m-c[i-1])/((c[i]-c[i-1])||1);const p=[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f];
       L.marker(p,{icon:L.divIcon({className:"mile",html:String(m),iconSize:[24,24]}),interactive:false}).addTo(pl.marks);m++}
   }
   const d=lineMi(pts);$("pDist").textContent=d.toFixed(2);
-  const t=P.opts.target;if(t){const ok=Math.abs(d-t)/t<=.1;$("pTarget").textContent=`Aim for about ${t.toFixed(1)} mi`;$("pTarget").className="ptarget"+(ok?" ok":"")}else $("pTarget").textContent="";
-  $("pUndo").disabled=!P.undo.length;$("pRedo").disabled=!P.redo.length;
+  const t=P.opts.target;
+  if(t){const ok=Math.abs(d-t)/t<=.1;$("pTarget").textContent=ok?`Spot on for this run`:d<t?`${(t-d).toFixed(2)} mi short of ${t.toFixed(1)}`:`${(d-t).toFixed(2)} mi over ${t.toFixed(1)}`;$("pTarget").className="ptarget"+(ok?" ok":"")}
+  else $("pTarget").textContent="";
+  $("pUndo").disabled=!P.undo.length;$("pRedo").disabled=!P.redo.length;$("pEmpty").style.display=pts.length?"none":"flex";
   P.elev=null;$("pClimb").textContent="";$("pElev").innerHTML="";
-  clearTimeout(pDraw.t);if(pts.length>1)pDraw.t=setTimeout(()=>{const key=enc(pts);climbOf(pts).then(r=>{if(!P||enc(full())!==key)return;P.elev=r;$("pClimb").textContent=r.gain+" m climb";$("pElev").innerHTML=elevSVG(r.prof)}).catch(()=>{})},1600);
+  clearTimeout(pDraw.t);if(pts.length>1)pDraw.t=setTimeout(()=>{if(!P)return;const key=enc(pts);climbOf(pts).then(r=>{if(!P||enc(full())!==key)return;P.elev=r;$("pClimb").textContent=r.gain+" m climb";$("pElev").innerHTML=elevSVG(r.prof)}).catch(()=>{})},1500);
 }
-function setMode(m){P.mode=m;$("pDraw").style.pointerEvents=m==="draw"?"auto":"none";$("pMode").textContent=m==="draw"?"Draw":"Move";$("pMode").classList.toggle("on",m==="draw");
-  if(pmap){m==="move"?pmap.dragging.enable():pmap.dragging.disable()}}
-// One finger draws (or taps to add a point), two fingers move and zoom
+function setMode(m){P.mode=m;const b=$("pMode");b.innerHTML=ico(m==="draw"?"draw":"move")+`<span>${m==="draw"?"Draw":"Move"}</span>`;b.classList.toggle("on",m==="draw");
+  if(pmap){m==="move"?pmap.dragging.enable():pmap.dragging.disable()}
+  $("pmap").classList.toggle("drawing",m==="draw")}
+// Draw straight onto the map: one finger draws or taps, two fingers are the map's own pinch zoom
 function bindDraw(L){
-  const el=$("pDraw"),ptrs=new Map();let stroke=null,gest=null,ignore=false;
-  const cp=e=>{const r=el.getBoundingClientRect();return L.point(e.clientX-r.left,e.clientY-r.top)};
-  const startG=()=>{const [a,b]=[...ptrs.values()];const mid=a.add(b).divideBy(2);gest={mid0:mid,d0:Math.max(10,a.distanceTo(b)),z0:pmap.getZoom(),ll0:pmap.containerPointToLatLng(mid)}};
-  el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}ptrs.set(e.pointerId,cp(e));
-    if(ptrs.size===1&&!ignore){stroke={pts:[cp(e)],t:Date.now(),moved:0}}
-    else if(ptrs.size===2){stroke=null;pl.tmp.setLatLngs([]);ignore=true;startG()}});
-  el.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=cp(e);ptrs.set(e.pointerId,p);
-    if(gest&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const mid=a.add(b).divideBy(2);const z=Math.max(3,Math.min(20,gest.z0+Math.log2(a.distanceTo(b)/gest.d0)));
-      const c=pmap.project(gest.ll0,z).subtract(mid).add(pmap.getSize().divideBy(2));pmap.setView(pmap.unproject(c,z),z,{animate:false})}
-    else if(stroke){const l=stroke.pts[stroke.pts.length-1];const d=l.distanceTo(p);if(d>=3){stroke.moved+=d;stroke.pts.push(p);
-      const lls=stroke.pts.map(q=>pmap.containerPointToLatLng(q));const end=P.R.start?lastPt():null;pl.tmp.setLatLngs(end&&lls.length?[end,...lls]:lls)}}});
-  const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
-    if(gest){if(ptrs.size<2)gest=null}
-    else if(stroke){const s=stroke;stroke=null;pl.tmp.setLatLngs([]);
-      const lls=s.pts.map(q=>{const l=pmap.containerPointToLatLng(q);return [l.lat,l.lng]});
-      if(s.moved<12&&Date.now()-s.t<500)addPoint(lls[0]);else if(lls.length>1)addStroke(lls)}
-    if(ptrs.size===0)ignore=false};
-  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
-  el.addEventListener("wheel",e=>{e.preventDefault();pmap.setZoomAround(cp(e),pmap.getZoom()-Math.sign(e.deltaY)*.5,{animate:false})},{passive:false});
+  const el=pmap.getContainer(),ptrs=new Set();let stroke=null,multi=false;
+  const ll=e=>{const l=pmap.mouseEventToLatLng(e);return [l.lat,l.lng]};
+  el.addEventListener("pointerdown",e=>{
+    if(!P||P.mode!=="draw"||e.target.closest(".leaflet-control"))return;
+    ptrs.add(e.pointerId);
+    if(ptrs.size===1&&!multi&&(e.button===0||e.pointerType!=="mouse")){stroke={pts:[ll(e)],x:e.clientX,y:e.clientY,t:Date.now(),moved:0,id:e.pointerId}}
+    else{multi=true;stroke=null;pl.tmp.setLatLngs([])}
+  },true);
+  el.addEventListener("pointermove",e=>{
+    if(!stroke||e.pointerId!==stroke.id||multi)return;
+    const d=Math.hypot(e.clientX-stroke.x,e.clientY-stroke.y);if(d<3)return;
+    stroke.moved+=d;stroke.x=e.clientX;stroke.y=e.clientY;stroke.pts.push(ll(e));
+    pl.tmp.setLatLngs(P.R.start?[lastPt(),...stroke.pts]:stroke.pts);
+  },true);
+  const up=e=>{
+    if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+    if(stroke&&e.pointerId===stroke.id&&!multi){const s=stroke;stroke=null;pl.tmp.setLatLngs([]);
+      if(e.type==="pointerup"){if(s.moved<10&&Date.now()-s.t<600)addPoint(s.pts[0]);else if(s.pts.length>1)addStroke(s.pts)}}
+    if(!ptrs.size)multi=false;
+  };
+  el.addEventListener("pointerup",up,true);el.addEventListener("pointercancel",up,true);
 }
 function pUndo(){if(!P.undo.length)return;P.redo.push(JSON.stringify(P.R));P.R=JSON.parse(P.undo.pop());pDraw()}
 function pRedo(){if(!P.redo.length)return;P.undo.push(JSON.stringify(P.R));P.R=JSON.parse(P.redo.pop());pDraw()}
 function pMenu(kind){
   const m=$("pMenu");if(!kind){m.classList.remove("open");return}
   let h="";
-  if(kind==="more")h=`<b>Route tools</b><button data-pa="loop">Loop back to start</button><button data-pa="outback">Out and back</button><button data-pa="reverse">Reverse direction</button><button data-pa="clear">Clear and start again</button>`;
-  else if(kind==="layers")h=`<b>Map type</b>`+Object.entries(LAYERS).map(([k,v])=>`<button data-layer="${k}" class="${layerKey()===k?"on":""}">${v.n}</button>`).join("");
+  if(kind==="more")h=`<b>Route tools</b><div class="mgrid">
+    <button data-pa="loopme">${ico("loop")}<span>Make a loop for me</span></button><button data-pa="loop">${ico("loop")}<span>Back to start</span></button>
+    <button data-pa="outback">${ico("undo")}<span>Out and back</span></button><button data-pa="reverse">${ico("redo")}<span>Reverse</span></button></div>
+    <button data-pa="clear" class="warn">Clear and start again</button>`;
+  else if(kind==="layers")h=`<b>Map type</b><div class="mgrid">`+Object.entries(LAYERS).map(([k,v])=>`<button data-layer="${k}" class="${layerKey()===k?"on":""}"><span class="sw sw-${k}"></span><span>${v.n}</span></button>`).join("")+`</div>`;
   else if(kind==="search")h=`<b>Find a place</b><input id="pQ" placeholder="Park, street or postcode" enterkeyhint="search"><button data-pa="find" class="on">Search</button><div id="pRes"></div>`;
+  else if(kind==="loopme"){const t=P.loopMi||P.opts.target||2;P.loopMi=+t.toFixed(1);
+    h=`<b>Make a loop for me</b><p class="soft" style="margin:0">From ${P.R.start?"your start point":"where you are"}, on paths and roads.</p>
+    <div class="step2" style="border:0"><span>Distance</span><div class="pm"><button data-pa="lm-">−</button><output>${P.loopMi.toFixed(1)} mi</output><button data-pa="lm+">+</button></div></div>
+    <button data-pa="mkloop" class="on">Make loop</button>`}
   else if(kind==="save"){const n=routesList().length+1;h=`<b>Save route</b><input id="pName" value="${esc(P.name||"Route "+n)}" maxlength="40"><div class="soft" style="font-size:14px">${$("pDist").textContent} mi${P.elev?", "+P.elev.gain+" m climb":""}</div><button data-pa="dosave" class="on">Save route</button>`}
-  else if(kind==="leave")h=`<b>Leave without saving?</b><button data-pa="leave">Leave</button><button data-pa="stay" class="on">Keep planning</button>`;
+  else if(kind==="leave")h=`<b>Leave without saving?</b><button data-pa="leave" class="warn">Leave</button><button data-pa="stay" class="on">Keep planning</button>`;
   m.innerHTML=h+(kind==="leave"?"":`<button data-pa="close" class="ghost">Close</button>`);m.classList.add("open");
   if(kind==="search")setTimeout(()=>$("pQ").focus(),50);
+}
+// Loop maker: 3 points on a circle that passes through the start, routed on foot, then resized to fit
+async function makeLoop(target,turn){
+  const start=P.R.start||(pl.me&&pmap.hasLayer(pl.me)?[pl.me.getLatLng().lat,pl.me.getLatLng().lng]:[pmap.getCenter().lat,pmap.getCenter().lng]);
+  P.loopTurn=(P.loopTurn||Math.random()*360)+(turn?97:0);
+  let r=target/(2*Math.PI)*0.78,best=null;
+  for(let k=0;k<3;k++){
+    const th=P.loopTurn*Math.PI/180,kx=1/(69.17*Math.cos(start[0]*Math.PI/180)),ky=1/69.05;
+    const c=[start[0]+Math.cos(th)*r*ky,start[1]+Math.sin(th)*r*kx];
+    const wp=[1,2,3].map(i=>{const a=th+Math.PI+i*Math.PI/2;return [c[0]+Math.cos(a)*r*ky,c[1]+Math.sin(a)*r*kx]});
+    let pts=null;try{pts=shapeOf(await vh("route",{locations:[start,...wp,start].map(p=>({lat:p[0],lon:p[1]})),costing:"pedestrian",directions_type:"none"}))}catch(e){}
+    if(!pts||pts.length<2)break;const d=lineMi(pts);
+    if(!best||Math.abs(d-target)<Math.abs(best.d-target))best={pts,d};
+    if(Math.abs(d-target)/target<.07)break;r*=target/d;
+  }
+  return best;
 }
 function pAction(a){
   const pts=full();
@@ -993,13 +1101,21 @@ function pAction(a){
   if(a==="outback"){pMenu(null);if(pts.length<2)return toast("Draw a route first.");snapshot();P.R.segs.push(pts.slice().reverse());pDraw();return}
   if(a==="reverse"){pMenu(null);if(pts.length<2)return;snapshot();const r=pts.slice().reverse();P.R={start:r[0],segs:[r]};pDraw();return}
   if(a==="clear"){pMenu(null);snapshot();P.R={start:null,segs:[]};pDraw();return}
+  if(a==="loopme")return pMenu("loopme");
+  if(a==="lm-"||a==="lm+"){P.loopMi=Math.max(.5,Math.min(13,+(P.loopMi+(a==="lm+"?.1:-.1)).toFixed(1)));pMenu("loopme");return}
+  if(a==="mkloop"||a==="another"){const t=P.loopMi;pMenu(null);drew();busy(1);
+    queue(async()=>{const b=await makeLoop(t,a==="another");busy(-1);
+      if(!b){toast("Couldn't make a loop here. Try moving the map or drawing one.");return}
+      snapshot();P.R={start:b.pts[0],segs:[b.pts]};pDraw();pmap.fitBounds(L.polyline(b.pts).getBounds(),{padding:[60,60]});
+      $("pMenu").innerHTML=`<b>${b.d.toFixed(2)} mi loop</b><button data-pa="another">Try another direction</button><button data-pa="close" class="on">Keep this one</button>`;$("pMenu").classList.add("open")});return}
   if(a==="find"){const q=$("pQ").value.trim();if(!q)return;$("pRes").innerHTML=`<div class="soft">Searching</div>`;
     const c=pmap.getCenter();fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(q)}&viewbox=${c.lng-.3},${c.lat+.2},${c.lng+.3},${c.lat-.2}`)
       .then(r=>r.json()).then(list=>{$("pRes").innerHTML=list.length?list.map(x=>`<button data-go="${+x.lat},${+x.lon}">${esc(x.display_name.split(",").slice(0,3).join(","))}</button>`).join(""):`<div class="soft">Nothing found</div>`})
       .catch(()=>{$("pRes").innerHTML=`<div class="soft">Search needs internet</div>`});return}
   if(a==="dosave"){if(pts.length<2)return toast("Draw a route first.");
-    const old=P.opts.edit;const r={id:old?old.id:newId(),name:($("pName").value.trim()||"My route").slice(0,40),line:enc(simplify(pts,1.5)),dist:+lineMi(pts).toFixed(2),
-      gain:P.elev?P.elev.gain:(old&&old.line===enc(simplify(pts,1.5))?old.gain:null),prof:P.elev?P.elev.prof:null,created:old?old.created:Date.now()};
+    const old=P.opts.edit;const line=enc(simplify(pts,1.5));
+    const r={id:old?old.id:newId(),name:($("pName").value.trim()||"My route").slice(0,40),line,dist:+lineMi(pts).toFixed(2),
+      gain:P.elev?P.elev.gain:(old&&old.line===line?old.gain:null),prof:P.elev?P.elev.prof:(old&&old.line===line?old.prof:null),created:old?old.created:Date.now()};
     saveRoute(r);const cb=P.opts.onSave;closePlanner();
     if(r.gain==null)climbOf(routePts(r)).then(x=>{const cur=routeById(r.id);if(cur){cur.gain=x.gain;cur.prof=x.prof;cur.updated=Date.now();save();if(tab==="routes")render()}}).catch(()=>{});
     if(cb)cb(r);else{tab="routes";render();openRoute(r.id)}return}
@@ -1007,6 +1123,176 @@ function pAction(a){
 }
 function closePlanner(){$("planner").classList.remove("open");pMenu(null);P=null}
 function plannerBack(){if(P.dirty&&full().length>1)pMenu("leave");else pAction("leave")}
+
+// ---------- Settings kept on this device ----------
+let SET={autoUp:true,stravaPrompt:null,splits:true,maxHr:187};try{SET={...SET,...JSON.parse(localStorage.getItem("b5k-set")||"{}")}}catch(e){}
+const saveSet=()=>{try{localStorage.setItem("b5k-set",JSON.stringify(SET))}catch(e){}};
+const paceTxt=(sec,mi)=>mi>0.03&&sec>0?clock(sec/mi)+" /mi":"--";
+
+// ---------- Heart rate over Bluetooth (Garmin broadcast, Whoop broadcast, chest straps) ----------
+let HR={dev:null,bpm:0,at:0,name:localStorage.getItem("b5k-hrname")||""};
+const hrLive=()=>HR.bpm>0&&Date.now()-HR.at<6000;
+function hrZone(b){const p=b/(SET.maxHr||187);return p<.6?1:p<.7?2:p<.8?3:p<.9?4:5}
+function hrShow(){
+  const c=$("hrChip");if(c){c.style.display=hrLive()?"inline-flex":"none";if(hrLive()){c.innerHTML=ico("heart",16)+`<b>${HR.bpm}</b><span>Z${hrZone(HR.bpm)}</span>`;c.className="hrchip z"+hrZone(HR.bpm)}}
+  const s=$("hrStatus");if(s)s.textContent=HR.dev?(hrLive()?`${HR.name||"Device"} connected · ${HR.bpm} bpm`:`${HR.name||"Device"} connected, waiting for heart rate`):"Not connected";
+}
+async function hrConnect(){
+  if(!navigator.bluetooth)throw new Error("Bluetooth needs Chrome on Android, or Chrome on a PC.");
+  const dev=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}],optionalServices:["battery_service"]});
+  const hook=async()=>{const srv=await dev.gatt.connect();const ch=await (await srv.getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+    await ch.startNotifications();ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,f=v.getUint8(0);HR.bpm=f&1?v.getUint16(1,true):v.getUint8(1);HR.at=Date.now();hrShow()})};
+  dev.addEventListener("gattserverdisconnected",()=>{HR.bpm=0;hrShow();if(HR.dev===dev)setTimeout(()=>{if(HR.dev===dev)hook().catch(()=>{})},2500)});
+  await hook();HR.dev=dev;HR.name=dev.name||"Heart rate";localStorage.setItem("b5k-hrname",HR.name);hrShow();
+}
+function hrDisconnect(){const d=HR.dev;HR.dev=null;HR.bpm=0;try{d&&d.gatt.disconnect()}catch(e){}hrShow()}
+
+// ---------- Strava ----------
+let ST={};try{ST=JSON.parse(localStorage.getItem("b5k-strava")||"{}")||{}}catch(e){}
+const saveST=()=>{try{localStorage.setItem("b5k-strava",JSON.stringify(ST))}catch(e){}};
+const stravaOn=()=>!!(ST.refresh&&ST.cid);
+const appURL=()=>location.origin+location.pathname;
+function stravaAuth(){location.href=`https://www.strava.com/oauth/mobile/authorize?client_id=${encodeURIComponent(ST.cid)}&redirect_uri=${encodeURIComponent(appURL())}&response_type=code&approval_prompt=auto&scope=read,activity:read_all,activity:write&state=b5kstrava`}
+async function stravaToken(params){
+  const body=new URLSearchParams({client_id:ST.cid,client_secret:ST.secret,...params});let last;
+  for(const u of["https://www.strava.com/api/v3/oauth/token","https://www.strava.com/oauth/token"]){
+    try{const r=await fetch(u,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body});const j=await r.json();
+      if(!r.ok||!j.access_token)throw new Error(j.message||("Strava said "+r.status));
+      ST.access=j.access_token;ST.refresh=j.refresh_token||ST.refresh;ST.exp=j.expires_at;if(j.athlete)ST.who=[j.athlete.firstname,j.athlete.lastname].filter(Boolean).join(" ");saveST();return}
+    catch(e){last=e}}
+  throw last;
+}
+async function stravaAccess(){if(!ST.access||(ST.exp||0)*1000<Date.now()+120000)await stravaToken({grant_type:"refresh_token",refresh_token:ST.refresh});return ST.access}
+async function sapi(path,opt={}){const t=await stravaAccess();const r=await fetch("https://www.strava.com/api/v3"+path,{...opt,headers:{Authorization:"Bearer "+t,...(opt.headers||{})}});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||("Strava said "+r.status));return j}
+// Back from Strava's sign in page
+async function stravaReturn(){
+  const q=new URLSearchParams(location.search);if(q.get("state")!=="b5kstrava")return;
+  window.history.replaceState(null,"",location.pathname);
+  const code=q.get("code");
+  $("sheetBody").innerHTML=`<h1>Connecting Strava</h1><p class="soft">One moment.</p>`;$("sheet").classList.add("open");
+  if(!code){$("sheetBody").innerHTML=`<h1>Strava not connected</h1><p class="soft">You didn't allow access, so nothing changed.</p><button class="primary" data-close>OK</button>`;return}
+  if(!(q.get("scope")||"").includes("activity:write")){$("sheetBody").innerHTML=`<h1>One more tick needed</h1><p class="soft">Strava needs the box for uploading activities ticked. Try again and leave every box ticked.</p><button class="primary" id="stConnect">Try again</button>`;return}
+  try{await stravaToken({code,grant_type:"authorization_code"});ST.lastImport=Math.floor(Date.now()/1000)-14*86400;saveST();
+    $("sheetBody").innerHTML=`<h1>Strava connected</h1><p class="soft">Your runs will go to Strava when you finish${ST.who?", "+esc(ST.who):""}. Runs from your watch will come into the app too.</p><button class="primary" data-close>Done</button>`;
+    stravaImport().catch(()=>{});
+  }catch(e){$("sheetBody").innerHTML=`<h1>Couldn't finish connecting</h1><p class="soft">${esc(e.message||e)}</p><p class="soft">Check the Client ID and Client Secret in Settings, then try again.</p><button class="primary" data-close>OK</button>`}
+}
+function gpxFor(entry,track,tt){
+  const pts=track.map((p,i)=>{const t=tt[i]||[];return `<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${t[0]?`<time>${new Date(t[0]).toISOString()}</time>`:""}${t[1]?`<extensions><gpxtpx:TrackPointExtension><gpxtpx:hr>${t[1]}</gpxtpx:hr></gpxtpx:TrackPointExtension></extensions>`:""}</trkpt>`}).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Back to 5K" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v1"><trk><name>${esc(histName(entry))}</name><type>running</type><trkseg>\n${pts}\n</trkseg></trk></gpx>`;
+}
+async function stravaUpload(entry,track,tt){
+  if(track.length<2)throw new Error("No GPS points to upload.");
+  const fd=new FormData();fd.append("file",new Blob([gpxFor(entry,track,tt)],{type:"application/gpx+xml"}),"run.gpx");
+  fd.append("data_type","gpx");fd.append("sport_type","Run");fd.append("name",histName(entry));
+  fd.append("description","Recorded with Back to 5K"+(entry.routeName?" · Route: "+entry.routeName:""));fd.append("external_id","b5k-"+entry.date);
+  const up=await sapi("/uploads",{method:"POST",body:fd});
+  for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,1500));const s=await sapi("/uploads/"+up.id_str);
+    if(s.error)throw new Error(s.error);if(s.activity_id)return s.activity_id}
+  return null;
+}
+function dec5(s){const out=[];let i=0,a=0,b=0;const nx=()=>{let r=0,sh=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&0x1f)<<sh;sh+=5}while(c>=0x20);return r&1?~(r>>1):r>>1};
+  while(i<s.length){a+=nx();b+=nx();out.push([a/1e5,b/1e5])}return out}
+// Bring in runs recorded elsewhere (a Garmin, Whoop or Apple Watch synced to Strava)
+async function stravaImport(){
+  if(!stravaOn())return 0;
+  const after=ST.lastImport||Math.floor(Date.now()/1000)-30*86400;
+  const list=await sapi(`/athlete/activities?after=${after}&per_page=50`);
+  const have=new Set(DB.history.map(h=>String(h.stravaId||"")));let n=0,newest=after;
+  for(const a of list){newest=Math.max(newest,Math.floor(new Date(a.start_date).getTime()/1000));
+    if(!/Run/.test(a.sport_type||a.type||""))continue;if(String(a.external_id||"").startsWith("b5k-")||have.has(String(a.id)))continue;
+    const date=new Date(a.start_date).toISOString();if(DB.gone[date])continue;
+    DB.history.push({key:"strava",label:a.name||"Strava run",date,sec:a.moving_time||0,dist:Math.round((a.distance||0)/1609.34*100)/100,complete:true,
+      route:a.map&&a.map.summary_polyline?slim(dec5(a.map.summary_polyline)):[],hrAvg:a.average_heartrate?Math.round(a.average_heartrate):undefined,hrMax:a.max_heartrate||undefined,stravaId:a.id,src:a.device_name||"Strava"});n++}
+  DB.history.sort((x,y)=>y.date<x.date?-1:1);ST.lastImport=newest;ST.lastCheck=Date.now();saveST();if(n){save();render()}
+  return n;
+}
+
+// ---------- Run summary ----------
+function splitsOf(entry){return (entry.splits||[]).map((t,i,a)=>t-(i?a[i-1]:0))}
+function openSummary(entry,ctx){
+  const sp=splitsOf(entry);const best=sp.length?Math.min(...sp):0;
+  $("sumIn").innerHTML=`<div class="tag">${entry.complete?"RUN COMPLETE":"RUN SAVED"}</div><h1>${esc(histName(entry))}</h1>
+  <div class="soft">${esc(DAYL[new Date(entry.date).getDay()]+" "+dd(entry.date))}${entry.routeName?" · "+esc(entry.routeName):""}</div>
+  <div class="sumstats"><div><b>${f2(entry.dist)}</b><span>miles</span></div><div><b>${clock(entry.sec)}</b><span>time</span></div><div><b>${entry.dist>.03?clock(entry.sec/entry.dist):"--"}</b><span>avg pace /mi</span></div>
+  ${entry.hrAvg?`<div><b>${entry.hrAvg}</b><span>avg bpm</span></div><div><b>${entry.hrMax}</b><span>max bpm</span></div>`:""}</div>
+  ${entry.route&&entry.route.length>1?`<div id="smap" class="smap"></div>`:""}
+  ${sp.length?`<h2>Splits</h2><div class="splits">${sp.map((t,i)=>`<div class="sp${t===best&&sp.length>1?" best":""}"><span>Mile ${i+1}</span><i style="width:${Math.round(best/t*100)}%"></i><b>${clock(t)}</b></div>`).join("")}</div>`:""}
+  <h2>How did it feel?</h2><div class="feel">${["Easy","Good","Hard"].map(f=>`<button data-feel="${f}" class="${entry.feel===f?"on":""}">${f}</button>`).join("")}</div><p class="soft" id="feelTip" style="font-size:15px"></p>
+  <div class="stv" id="stv">${stravaOn()&&SET.autoUp?`<span class="dot"></span>Sending to Strava`:stravaOn()?`<button id="stSend">Send to Strava</button>`:`<span class="soft">Connect Strava in Settings to send runs there automatically.</span>`}</div>
+  <button class="primary" id="sumDone">Done</button>`;
+  $("sumOver").classList.add("open");openSummary.entry=entry;openSummary.ctx=ctx;
+  if(entry.route&&entry.route.length>1)leaflet().then(L=>{const el=$("smap");if(!el)return;const m=L.map(el,{zoomControl:false,attributionControl:true});setLayer(m,L,layerKey());
+    if(ctx&&ctx.rpts)L.polyline(ctx.rpts,{color:"#fff",weight:5,opacity:.8,dashArray:"8 10"}).addTo(m);
+    const pl2=L.polyline(entry.route,{color:"#ff5a36",weight:5}).addTo(m);m.fitBounds(pl2.getBounds(),{padding:[24,24]})}).catch(()=>{});
+  if(stravaOn()&&SET.autoUp&&ctx)sendToStrava(entry,ctx);
+}
+function sendToStrava(entry,ctx){
+  const v=$("stv");if(v)v.innerHTML=`<span class="dot"></span>Sending to Strava`;
+  stravaUpload(entry,ctx.track,ctx.tt).then(id=>{entry.stravaId=id||entry.stravaId;save();const v=$("stv");
+    if(v)v.innerHTML=id?`<span class="ok">On Strava</span> <a href="https://www.strava.com/activities/${encodeURIComponent(id)}" target="_blank" rel="noopener">Open</a>`:`<span class="ok">Sent to Strava</span>`})
+  .catch(e=>{const v=$("stv");if(v)v.innerHTML=`<span class="soft">Strava upload didn't work: ${esc(e.message||e)}</span> <button id="stSend">Try again</button>`});
+}
+
+// ---------- Progress stats ----------
+function statsCard(){
+  const H=DB.history.filter(h=>h.dist>0);if(!H.length)return "";
+  const wk=s=>wkStart(ymd(new Date(s)));const now=wkStart(todayStr());const by={};H.forEach(h=>{const k=wk(h.date);by[k]=(by[k]||0)+h.dist});
+  const weeks=[];for(let i=7;i>=0;i--)weeks.push(plus(now,-7*i));const mx=Math.max(1,...weeks.map(w=>by[w]||0));
+  let streak=0;for(let i=0;;i++){const w=plus(now,-7*i);if(by[w])streak++;else if(i>0)break;if(i>200)break}
+  const longest=Math.max(...H.map(h=>h.dist));const paced=H.filter(h=>h.dist>=1);const bestPace=paced.length?Math.min(...paced.map(h=>h.sec/h.dist)):0;
+  const allSp=H.flatMap(h=>splitsOf(h));const bestMile=allSp.length?Math.min(...allSp):0;
+  return `<div class="card statcard"><div class="sumstats"><div><b>${f2(by[now]||0)}</b><span>mi this week</span></div><div><b>${streak}</b><span>week streak</span></div><div><b>${f2(H.reduce((a,h)=>a+h.dist,0))}</b><span>total mi</span></div></div>
+  <div class="wkbars">${weeks.map(w=>`<div><i style="height:${Math.max(3,Math.round((by[w]||0)/mx*100))}%"></i><span>${+w.slice(8)}/${+w.slice(5,7)}</span></div>`).join("")}</div>
+  <div class="pbs"><div><span>Longest run</span><b>${f2(longest)} mi</b></div>${bestMile?`<div><span>Fastest mile</span><b>${clock(bestMile)}</b></div>`:""}${bestPace?`<div><span>Best avg pace</span><b>${clock(bestPace)} /mi</b></div>`:""}</div></div>`;
+}
+
+// ---------- Settings ----------
+function settingsView(){
+  const bt=!!navigator.bluetooth;
+  return `<div class="hrow"><button class="iconbtn" data-tab="today" aria-label="Back">${ico("back")}</button><h1 style="margin:0">Settings</h1></div>
+  <h2>Strava</h2>
+  ${stravaOn()?`<div class="card"><b>Connected${ST.who?" as "+esc(ST.who):""}</b><p class="soft" style="margin:4px 0 0">Runs go to Strava when you finish. Runs from your watch on Strava come into the app.</p></div>
+    <div class="trow"><span>Send runs to Strava automatically</span><button class="tog${SET.autoUp?" on":""}" data-set="autoUp" aria-pressed="${SET.autoUp}"></button></div>
+    <div class="trow"><span>Remind me to start Strava before runs</span><button class="tog${SET.stravaPrompt?" on":""}" data-set="stravaPrompt" aria-pressed="${!!SET.stravaPrompt}"></button></div>
+    <div class="row" style="margin-top:10px"><button id="stImport">Get runs from Strava</button><button id="stOff">Disconnect</button></div><p class="soft" id="stMsg" style="font-size:14px"></p>`
+  :`<p class="soft" style="margin:0">Send every run to Strava with its map and heart rate, and bring in runs from your watch. It takes a free Strava "API app", which is a one time, 2 minute job.</p>
+    <button class="primary" id="stSetup">Connect Strava</button>`}
+  <h2>Heart rate</h2>
+  <div class="card"><div class="hrline">${ico("heart",20)}<span id="hrStatus">Not connected</span></div>
+  ${bt?`<div class="row" style="margin-top:10px"><button id="hrBtn">${HR.dev?"Connect a different one":"Connect a device"}</button>${HR.dev?`<button id="hrOff">Disconnect</button>`:""}</div>`:`<p class="soft" style="margin:8px 0 0">Bluetooth isn't available in this browser. Use Chrome on Android.</p>`}</div>
+  <details class="help"><summary>How to share heart rate from your watch</summary>
+  <p><b>Garmin:</b> on the watch open the heart rate widget, hold Menu, pick Heart Rate Options, then Broadcast Heart Rate.</p>
+  <p><b>Whoop:</b> in the Whoop app go to Device Settings, Heart Rate Broadcast, Start Broadcast. The light flashes blue.</p>
+  <p><b>Chest straps</b> (Polar, Wahoo, Garmin HRM, Coros): just wear it and tap Connect.</p>
+  <p><b>Apple Watch:</b> it only pairs with an iPhone, so it can't link to an Android phone. Its runs can still come in through Strava.</p>
+  <p>Runs recorded on any watch that syncs to Strava show up here when Strava is connected.</p></details>
+  <div class="trow"><span>Max heart rate (for zones)</span><div class="pm"><button data-hr="-1" aria-label="Lower">−</button><output>${SET.maxHr}</output><button data-hr="1" aria-label="Higher">+</button></div></div>
+  <h2>Health Connect</h2>
+  <p class="soft" style="margin:0">Web apps can't write to Health Connect directly. The free way: connect Strava above, then in the Strava app go to Settings, Applications, Services and Devices, Health Connect, and turn it on. Every run you finish here goes to Strava, then on to Health Connect.</p>
+  <h2>Voice</h2>
+  <div class="trow"><span>Say each mile split</span><button class="tog${SET.splits?" on":""}" data-set="splits" aria-pressed="${SET.splits}"></button></div>
+  <h2>Sync phone and PC</h2>${SYNC.token?`<p class="soft" style="margin:0" id="syncTxt">${esc(syncLine())}</p><div class="row" style="margin-top:10px"><button id="syncNow">Sync now</button><button id="linkPc">Link PC</button><button id="syncOff">Turn off</button></div>`
+  :`<p class="soft" style="margin:0">Keep your runs the same on your phone and PC.</p><button class="primary" id="syncSetup">Turn on sync</button>`}
+  <h2>Backup</h2><div class="row"><button id="copyBk">Copy backup</button><button id="showImp">Restore</button></div>
+  <div id="imp" style="display:none"><textarea id="impTxt" placeholder="Paste a backup here"></textarea><button class="primary" id="doImp">Restore this backup</button></div>
+  <p class="soft" id="bkMsg" style="font-size:14px"></p>
+  <h2>App</h2><p class="soft" style="margin:0">Version ${VER}. Updates install by themselves when you open the app.</p>
+  <div class="row" style="margin-top:10px"><button id="updBtn">Check for update</button><button id="verBtn">Version history</button></div>`;
+}
+function toastMain(t){const el=$("bkMsg")||$("stMsg");if(el)el.textContent=t}
+function openStravaSetup(){
+  $("sheetBody").innerHTML=`<div class="tag">CONNECT STRAVA</div><h1>Make your Strava key</h1>
+  <p style="margin:0"><b>1.</b> Tap <b>Open Strava</b> and fill in the form like this:</p>
+  <div class="kv"><span>Application Name</span><b>Back to 5K</b><span>Category</span><b>Training</b><span>Website</span><b>${esc(appURL())}</b><span>Callback Domain</span><b>${esc(location.host)}</b></div>
+  <a class="linkbtn" style="max-width:none;background:#fc5200" href="https://www.strava.com/settings/api" target="_blank" rel="noopener">Open Strava</a>
+  <p style="margin:0"><b>2.</b> Copy the <b>Client ID</b> and <b>Client Secret</b> it shows you into here:</p>
+  <input id="stId" inputmode="numeric" placeholder="Client ID" value="${esc(ST.cid||"")}"><input id="stSec" placeholder="Client Secret" value="${esc(ST.secret||"")}">
+  <button class="primary" id="stGo">Connect</button><p class="soft" id="stErr" style="font-size:14px;margin:0"></p>
+  <button data-close class="textbtn" style="width:100%">Cancel</button>`;
+  $("sheet").classList.add("open");
+}
 
 // ---------- Routes tab ----------
 function routesView(){
@@ -1100,6 +1386,21 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.del)deleteHist(+b.dataset.del);
   else if(b.id==="cancelBtn"||b.id==="cancelPre")cancelRun();
   else if(b.id==="obBtn")openOb();
+  else if(b.id==="sumDone"){$("sumOver").classList.remove("open")}
+  else if(b.dataset.feel){const en=openSummary.entry;en.feel=b.dataset.feel;save();document.querySelectorAll("[data-feel]").forEach(x=>x.classList.toggle("on",x===b));
+    $("feelTip").textContent=en.feel==="Hard"?"Hard happens. If the next run feels hard too, do it again before moving on.":en.feel==="Easy"?"Nice. Keep it that easy, it's how you build up safely.":"Good, that's the sweet spot."}
+  else if(b.id==="stSend"&&openSummary.ctx)sendToStrava(openSummary.entry,openSummary.ctx);
+  else if(b.dataset.sumhist){openSummary(DB.history[+b.dataset.sumhist],null);closeSheet()}
+  else if(b.dataset.countplan){const r=DB.history[+b.dataset.countplan];const nx=nextRun();if(r&&nx){r.w=nx.w;r.n=nx.n;r.planKey=nx.key;setDone(nx.key,ymd(new Date(r.date)));save();closeSheet();render()}}
+  else if(b.id==="stSetup"||b.id==="stConnect")openStravaSetup();
+  else if(b.id==="stGo"){const id=$("stId").value.trim(),sec=$("stSec").value.trim();if(!/^\d+$/.test(id)||sec.length<20){$("stErr").textContent="Check both boxes. The Client ID is a number and the secret is a long code.";return}
+    ST={cid:id,secret:sec};saveST();stravaAuth()}
+  else if(b.id==="stOff"){ST={};saveST();render()}
+  else if(b.id==="stImport"){b.textContent="Checking";ST.lastImport=Math.min(ST.lastImport||1e12,Math.floor(Date.now()/1000)-60*86400);stravaImport().then(n=>{$("stMsg").textContent=n?n+" new run"+(n>1?"s":"")+" added.":"No new runs on Strava.";b.textContent="Get runs from Strava"}).catch(e=>{$("stMsg").textContent="Strava: "+(e.message||e);b.textContent="Get runs from Strava"})}
+  else if(b.dataset.set){SET[b.dataset.set]=!SET[b.dataset.set];saveSet();render()}
+  else if(b.dataset.hr){SET.maxHr=Math.max(140,Math.min(220,SET.maxHr+ +b.dataset.hr));saveSet();render()}
+  else if(b.id==="hrBtn"||b.id==="preHrBtn"){const pre=b.id==="preHrBtn";b.textContent="Connecting";hrConnect().then(()=>{pre?preFill():render()}).catch(e=>{b.textContent=pre?"Connect":"Connect a device";if(e&&e.name!=="NotFoundError"){const m=e.message||String(e);pre?($("preHr").innerHTML=`<span>${esc(m)}</span>`):toastMain(m)}})}
+  else if(b.id==="hrOff"){hrDisconnect();render()}
   else if(b.id==="newRoute")openPlanner({});
   else if(b.dataset.route)openRoute(b.dataset.route);
   else if(b.dataset.runroute)runRouteMenu(b.dataset.runroute);
@@ -1114,8 +1415,8 @@ document.addEventListener("click",ev=>{
   else if(b.id==="pSave")pMenu("save");
   else if(b.id==="pUndo")pUndo();
   else if(b.id==="pRedo")pRedo();
-  else if(b.id==="pSnap"){P.snap=!P.snap;localStorage.setItem("b5k-snap",P.snap?"on":"off");b.classList.toggle("on",P.snap);b.textContent=P.snap?"Snap on":"Snap off";toast(P.snap?"Snap on: your line follows paths and roads.":"Snap off: your line goes exactly where you draw.")}
-  else if(b.id==="pMode"){setMode(P.mode==="draw"?"move":"draw");toast(P.mode==="draw"?"Draw: one finger draws, two fingers move.":"Move: drag the map. Tap to add a point.")}
+  else if(b.id==="pSnap"){P.snap=!P.snap;localStorage.setItem("b5k-snap",P.snap?"on":"off");snapBtn();toast(P.snap?"Snap on: your line follows paths and roads.":"Snap off: your line goes exactly where you draw.")}
+  else if(b.id==="pMode"){setMode(P.mode==="draw"?"move":"draw");toast(P.mode==="draw"?"Draw: one finger draws, pinch to zoom.":"Move: drag the map around. Tap to add a point.")}
   else if(b.id==="pMore")pMenu("more");
   else if(b.id==="pLayers")pMenu("layers");
   else if(b.id==="pFind")pMenu("search");
@@ -1145,7 +1446,7 @@ document.addEventListener("click",ev=>{
     else if(a==="save"){DB.sched={days:OB.days,time:OB.time,start:OB.start};DB.schedT=Date.now();save();$("obOver").classList.remove("open");tab="cal";calM=null;calSel=null;render();scrollTo(0,0)}}
   else if(b.dataset.cal){const [Y,M]=calM.split("-").map(Number);const d=new Date(Y,M-1+ +b.dataset.cal,1);calM=d.getFullYear()+"-"+pad(d.getMonth()+1);render()}
   else if(b.dataset.day){calSel=b.dataset.day;if(calSel.slice(0,7)!==calM)calM=calSel.slice(0,7);render()}
-  else if(b.id==="readyBtn"||b.id==="skipStrava")countdown();
+  else if(b.id==="readyBtn")countdown();
   else if(b.dataset.view)showView(b.dataset.view);
   else if(b.id==="updBtn"){showUpdating("Checking for updates","One moment.");
     (swReg?swReg.update():Promise.resolve()).catch(()=>{}).then(()=>setTimeout(()=>{if(swReg&&(swReg.installing||swReg.waiting))return;
@@ -1170,6 +1471,8 @@ render();
   try{localStorage.setItem("b5k-ver",VER)}catch(e){}
   if(had&&seen!==VER)showNews();else if(!DB.sched)openOb();}
 let swReg=null,pendingReload=false;
+document.querySelectorAll("[data-ico]").forEach(b=>b.insertAdjacentHTML("afterbegin",ico(b.dataset.ico)));
+stravaReturn();if(stravaOn()&&Date.now()-(ST.lastCheck||0)>3*3600e3)stravaImport().catch(()=>{});
 checkLinkHash();window.addEventListener("hashchange",checkLinkHash);syncNow();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!S)syncNow()});
 if("serviceWorker" in navigator){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloading=false;
