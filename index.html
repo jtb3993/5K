@@ -43,8 +43,8 @@ button:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
 .runbtn .t{font-weight:600}.runbtn .s{font-size:14px;color:var(--soft);font-weight:400}
 .chip{font:600 14px Barlow;padding:4px 10px;border-radius:99px;background:var(--card2);color:var(--soft);white-space:nowrap}
 .chip.done{background:var(--red);color:#fff}
-nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:#0d0f12;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{background:none;border-radius:0;min-height:64px;color:var(--soft);font-size:15px}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#0d0f12;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border-radius:0;min-height:64px;color:var(--soft);font-size:14px;padding:0 2px}
 nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
 .hist{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .hist .r{text-align:right;font-variant-numeric:tabular-nums}
@@ -133,6 +133,33 @@ input[type=date]{font-size:28px}
 .calnav button{min-width:52px}
 .legend{display:flex;gap:16px;font-size:14px;color:var(--soft);margin:8px 0}.legend span{display:flex;align-items:center;gap:6px}
 .when{font-weight:600;color:var(--volt);margin-top:2px}
+#planner{padding:0;background:#000}
+#planner .ptop{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg)}
+.pstat{flex:1;text-align:center;line-height:1.1}.pstat b{font:800 34px "Barlow Condensed",sans-serif}.pstat span{color:var(--soft);margin-left:4px}
+.pstat small{display:block;color:var(--soft);font-size:13px}
+.ptarget{display:block;font-size:13px;color:var(--soft)}.ptarget.ok{color:var(--volt)}
+.pbtn{min-height:48px;padding:0 16px}.pbtn.save{background:var(--red);color:#fff}
+.pmapwrap{flex:1;position:relative;min-height:0}
+#pmap{position:absolute;inset:0;background:#222}
+.pdraw{position:absolute;inset:0;z-index:450;touch-action:none}
+.pside{position:absolute;right:10px;top:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.pside button{min-height:48px;min-width:64px;font-size:15px;background:rgba(18,20,24,.9);border:1px solid var(--line)}
+.pbusy,.phint{position:absolute;left:10px;right:84px;top:10px;z-index:500;background:rgba(18,20,24,.92);border-radius:12px;padding:10px 12px;font-size:15px;display:none}
+.pbusy{color:var(--volt)}
+.ptoast{position:absolute;left:10px;right:10px;bottom:10px;z-index:600;background:#000d;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none}
+.ptoast.show{opacity:1}
+.pelev{background:var(--bg);padding:0 12px}
+.pbar{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr 1fr;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.pbar button{min-height:56px;padding:0 4px;font-size:16px}.pbar button.on{background:var(--ink);color:#111}.pbar button:disabled{opacity:.35}
+.pmenu{position:absolute;left:10px;right:10px;bottom:10px;z-index:700;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;display:none;flex-direction:column;gap:8px;max-height:70%;overflow:auto}
+.pmenu.open{display:flex}.pmenu b{font:800 22px "Barlow Condensed",sans-serif}.pmenu button{width:100%}.pmenu button.on{background:var(--red);color:#fff}.pmenu .ghost{background:none;color:var(--soft)}
+.pmenu input{font:16px Barlow,sans-serif;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);width:100%}
+.mile{background:#111;color:#fff;border:2px solid #fff;border-radius:50%;font:800 13px/20px Barlow,sans-serif;text-align:center}
+.routebar{position:absolute;left:10px;bottom:10px;z-index:500;background:rgba(18,20,24,.88);border-radius:10px;padding:6px 10px;font-weight:600;display:none}
+.routebar.off{background:var(--red);color:#fff}
+.maplayer{position:absolute;right:10px;bottom:10px;z-index:500;min-height:40px;font-size:14px;padding:0 12px;background:rgba(18,20,24,.88)}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--card2);margin-top:18px;font-weight:600;cursor:pointer}
+#rAct b{display:block;font:800 22px "Barlow Condensed",sans-serif;margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -143,9 +170,22 @@ input[type=date]{font-size:28px}
   <button data-tab="today" class="on">Today</button>
   <button data-tab="plan">Plan</button>
   <button data-tab="cal">Calendar</button>
+  <button data-tab="routes">Routes</button>
   <button data-tab="history">History</button>
 </nav>
 
+<div class="over" id="planner">
+  <div class="ptop"><button class="pbtn" id="pBack">Back</button>
+    <div class="pstat"><b id="pDist">0.00</b><span>mi</span><small id="pClimb"></small><span id="pTarget" class="ptarget"></span></div>
+    <button class="pbtn save" id="pSave">Save</button></div>
+  <div class="pmapwrap"><div id="pmap"></div><div class="pdraw" id="pDraw"></div>
+    <div class="pside"><button id="pLayers">Map</button><button id="pLocate">Me</button><button id="pFind">Find</button></div>
+    <div class="phint" id="pHint">Draw with one finger. It snaps to paths. Tap to add a point. Two fingers move and zoom.</div>
+    <div class="pbusy" id="pBusy">Snapping to paths</div>
+    <div class="ptoast" id="pToast"></div><div class="pmenu" id="pMenu"></div></div>
+  <div class="pelev" id="pElev"></div>
+  <div class="pbar"><button id="pMode" class="on">Draw</button><button id="pUndo">Undo</button><button id="pRedo">Redo</button><button id="pSnap" class="on">Snap on</button><button id="pMore">More</button></div>
+</div>
 <div class="over" id="updOver"><div class="in" style="text-align:center"><div class="spin" id="updSpin"></div><h1 id="updTitle">Updating</h1><p class="soft" id="updTxt">Getting the newest version of the app.</p><div class="bar" style="height:12px"><i id="updBar" style="width:0"></i></div></div></div>
 <div class="over" id="newsOver"><div class="in" id="newsIn"></div></div>
 <div class="over" id="obOver"><div class="in" id="obIn"></div></div>
@@ -167,7 +207,7 @@ input[type=date]{font-size:28px}
     <div class="nextup" id="rNext"></div>
     <div class="heard" id="heard"></div>
   </div>
-  <div id="mapWrap"><div id="map"></div><div class="mapstrip"><b id="mMode">RUN</b><span id="mLeft"></span></div><div class="mapmsg" id="mapMsg"></div></div>
+  <div id="mapWrap"><div id="map"></div><div class="mapstrip"><b id="mMode">RUN</b><span id="mLeft"></span></div><div class="mapmsg" id="mapMsg"></div><div class="routebar" id="mRoute"></div><button class="maplayer" id="rLayer">Map</button></div>
   <div class="stats">
     <div><b id="sTime">0:00</b><span>time</span></div>
     <div><b id="sDist">0.00</b><span>miles</span></div>
@@ -240,8 +280,9 @@ const time12=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return (h%1
 const clock=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
-const VER="8";
+const VER="9";
 const VERSIONS=[
+ {v:"9",items:["Route planner: draw with your finger and it snaps to paths and roads","Satellite and topo maps, mile markers, climb and a height chart","Undo, redo, loop back, out and back, reverse, find a place","Pick a saved route (or plan one) before any run","Your route shows on the live map, and it tells you if you go off it","Import and export GPX, and routes sync between devices"]},
  {v:"8",items:["Simpler sync: one key on your phone, then just open a link on your PC"]},
  {v:"7",items:["Sync your runs between your phone and PC through your GitHub"]},
  {v:"6",items:["New session types: walk runs, pyramids, time intervals, long runs, strides and recovery runs","2 rest days after every long run","Every session still follows the 10% safety rule","The update screen now stays up so you can see it working"]},
@@ -255,7 +296,6 @@ function leaflet(){if(window.L)return Promise.resolve(window.L);
   if(!Lp)Lp=new Promise((res,rej)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(l);
     const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";sc.onload=()=>res(window.L);sc.onerror=()=>{Lp=null;rej()};document.head.appendChild(sc)});
   return Lp}
-const tiles=L=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap"});
 function buildSteps(raw){
   const s=[{type:"walk",sec:300,label:"warm up"}];
   raw.forEach(x=>{if(typeof x==="number")s.push({type:"run",mi:x});else if(x[0]==="w")s.push({type:"walk",sec:+x.slice(1),label:"walk"});
@@ -272,7 +312,7 @@ function buildCustom(c){
 }
 
 // ---------- Storage ----------
-let DB={done:{},doneT:{},gone:{},history:[],pace:14,schedT:0,customT:0,custom:{wu:true,cd:true,unit:"mi",run:.5,walk:90,reps:3}};
+let DB={done:{},doneT:{},gone:{},routes:[],goneR:{},history:[],pace:14,schedT:0,customT:0,custom:{wu:true,cd:true,unit:"mi",run:.5,walk:90,reps:3}};
 try{const c=JSON.parse(localStorage.getItem("b5k-app")||"null");if(c&&typeof c==="object")DB={...DB,...c}}catch(e){}
 const store=()=>{try{localStorage.setItem("b5k-app",JSON.stringify(DB))}catch(e){}};
 const save=()=>{store();queueSync()};
@@ -379,7 +419,7 @@ function history(){
   <div class="row" style="margin-top:10px"><button id="updBtn">Check for update</button><button id="verBtn">Version history</button></div>`;
   return h;
 }
-function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():tab==="cal"?calendar():history();
+function render(){$("view").innerHTML=tab==="today"?today():tab==="plan"?plan():tab==="cal"?calendar():tab==="routes"?routesView():history();
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab))}
 function openPreview(k){
   const r=byKey(k);const d=DB.done[k];
@@ -393,7 +433,7 @@ const closeSheet=()=>$("sheet").classList.remove("open");
 const histName=r=>r.key==="custom"?(r.label||"Custom run"):"Week "+r.w+", Run "+r.n;
 function openHist(i){
   const r=DB.history[i];if(!r)return;const p=r.dist>0.05?clock(r.sec/r.dist)+" /mi":"no pace";
-  $("sheetBody").innerHTML=`<div class="tag">${esc(dd(r.date).toUpperCase())}</div><h1>${esc(histName(r))}</h1>
+  $("sheetBody").innerHTML=`<div class="tag">${esc(dd(r.date).toUpperCase())}</div><h1>${esc(histName(r))}</h1>${r.routeName?`<div class="soft">Route: ${esc(r.routeName)}</div>`:""}
   <div class="stats" style="margin:16px 0"><div><b>${esc(clock(r.sec))}</b><span>time</span></div><div><b>${esc(f2(r.dist))}</b><span>miles</span></div><div><b style="font-size:22px">${esc(p)}</b><span>pace</span></div></div>
   ${r.route&&r.route.length>1?'<div id="hmap"></div>':""}
   <div id="delArea"><button data-delask="${i}" style="width:100%;background:var(--card2);color:#ff8a73">Delete this run</button></div>
@@ -428,6 +468,9 @@ function merge(a,b){
     const src=bt>at?b:a;if((src.done||{})[k])o.done[k]=src.done[k];o.doneT[k]=Math.max(at,bt)});
   if((b.schedT||0)>(a.schedT||0)||(!a.sched&&b.sched)){o.sched=b.sched;o.schedT=b.schedT||0}
   if((b.customT||0)>(a.customT||0)){o.custom=b.custom;o.customT=b.customT}
+  o.goneR={...(b.goneR||{}),...(a.goneR||{})};
+  const rs={};[...(b.routes||[]),...(a.routes||[])].forEach(r=>{if(r&&r.id&&!o.goneR[r.id]&&(!rs[r.id]||(r.updated||0)>=(rs[r.id].updated||0)))rs[r.id]=r});
+  o.routes=Object.values(rs).sort((x,y)=>(y.created||0)-(x.created||0));
   return o;
 }
 let syncing=null,syncTimer=null;
@@ -597,10 +640,10 @@ function onPos(p){
     if(d/dt*1609.34>7)return; // faster than 25 km/h is a GPS jump
     if(d*1609.34<Math.max(2,acc/4))return; // ignore jitter while standing
     S.dist+=d;S.gpsDist=true}
-  S.lastPt=pt;S.track.push([pt.lat,pt.lon]);drawRoute();
+  S.lastPt=pt;S.track.push([pt.lat,pt.lon]);routeFollow([pt.lat,pt.lon]);drawRoute();
 }
 // ---------- Live map ----------
-let rmap=null,rline=null,rdot=null;
+let rmap=null,rline=null,rdot=null,rplan=null;
 function showView(v){
   if(v==="map"&&!S)return;
   $("run").classList.toggle("showmap",v==="map");$("vMap").classList.toggle("on",v==="map");$("vNums").classList.toggle("on",v!=="map");
@@ -608,10 +651,12 @@ function showView(v){
   if(v!=="map")return;
   $("mapMsg").textContent="Loading map";
   leaflet().then(L=>{
-    if(!rmap){rmap=L.map("map",{zoomControl:false});tiles(L).addTo(rmap);
+    if(!rmap){rmap=L.map("map",{zoomControl:false});setLayer(rmap,L,layerKey());
+      rplan=L.polyline([],{color:"#fff",weight:5,opacity:.85,dashArray:"8 10"}).addTo(rmap);
       rline=L.polyline([],{color:"#d6f24b",weight:6}).addTo(rmap);
       rdot=L.circleMarker([52,-.77],{radius:9,color:"#fff",weight:3,fillColor:"#d84a2f",fillOpacity:1}).addTo(rmap);rmap.setView([52.0,-0.77],15)}
-    setTimeout(()=>{rmap.invalidateSize();drawRoute(true)},50);
+    rplan.setLatLngs(S.rpts||[]);$("rLayer").textContent=LAYERS[layerKey()].n;
+    setTimeout(()=>{rmap.invalidateSize();if(S&&S.rpts&&!S.fitted){S.fitted=true;rmap.fitBounds(rplan.getBounds(),{padding:[30,30]});if(!S.seen)return}drawRoute(true)},50);
   }).catch(()=>{$("mapMsg").textContent="The map needs internet. Your run is still being tracked."});
 }
 function drawRoute(jump){
@@ -656,14 +701,17 @@ document.addEventListener("visibilitychange",()=>{if(S&&document.visibilityState
 function elapsed(){return S.counting?0:S.acc+(S.paused?0:Date.now()-S.t0)}
 function dist(){ // if GPS never worked, estimate run distance from time and pace
   return S.gpsDist||Date.now()-S.started<60000?S.dist:S.estDist}
-function start(k){const r=byKey(k);launch({key:k,r,title:r.type+" · W"+r.w+" R"+r.n,steps:buildSteps(r.raw)})}
-function startCustom(free){const label=free?"Free run":"Custom intervals";launch({key:"custom",r:null,title:label,label,steps:free?[{type:"free"}]:buildCustom(DB.custom)})}
+function start(k,route){const r=byKey(k);launch({key:k,r,title:r.type+" · W"+r.w+" R"+r.n,steps:buildSteps(r.raw),route})}
+function startCustom(free,route){const label=free?"Free run":"Custom intervals";launch({key:"custom",r:null,title:label,label,steps:free?[{type:"free"}]:buildCustom(DB.custom),route})}
 let countT=null;
-function launch(o){
+function launch(o){if(o.route!==undefined)return launchNow(o);pickRoute(o)}
+function launchNow(o){
   closeSheet();
   S={...o,i:0,acc:0,t0:Date.now(),started:Date.now(),paused:false,counting:true,dist:0,estDist:0,gpsDist:false,lastPt:null,stepT:0,stepD:0,cues:{},track:[],seen:null};
   if(rline)rline.setLatLngs([]);
-  $("rTitle").textContent=o.title;$("endConfirm").classList.remove("open");
+  S.rpts=o.route?routePts(o.route):null;if(S.rpts){S.rcum=cumMi(S.rpts);S.rIdx=0;S.rProg=0;S.offN=0;S.offSaid=false;S.fitted=false}
+  if(rplan)rplan.setLatLngs(S.rpts||[]);$("mRoute").style.display="none";
+  $("rTitle").textContent=o.title+(o.route?" · "+o.route.name:"");$("endConfirm").classList.remove("open");
   $("skipBtn").style.visibility=S.steps[0].type==="free"?"hidden":"visible";
   $("run").classList.add("open");$("pauseBtn").textContent="Pause";$("pauseBtn").classList.remove("paused");$("run").classList.remove("paused");
   gpsStart();wake();update();
@@ -736,12 +784,300 @@ function finish(complete){
   clearInterval(tick);gpsStop();micOff();try{lock&&lock.release()}catch(x){}
   const runSteps=S.steps.filter(s=>s.type==="run").length;const doneRun=S.steps.slice(0,S.i+(complete?1:0)).filter(s=>s.type==="run").length;
   const counts=complete||S.steps[0].type==="free"||doneRun>=runSteps;
-  const entry={key:S.key,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts,route:slim(S.track)};
+  const entry={key:S.key,date:new Date().toISOString(),sec:e,dist:Math.round(D*100)/100,complete:counts,route:slim(S.track)};if(S.route)entry.routeName=S.route.name;
   if(S.r){entry.w=S.r.w;entry.n=S.r.n;if(counts)setDone(S.key,todayStr())}else entry.label=S.label;
   DB.history.unshift(entry);save();
   say(counts?"Run complete. Well done.":"Run saved.");
   S=null;$("run").classList.remove("open");tab="history";render();
   if(pendingReload)updateThenReload("Your run is saved. Getting the newest version.");
+}
+
+// ---------- Map layers ----------
+const LAYERS={
+ streets:{n:"Streets",u:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",a:"&copy; OpenStreetMap",nz:19},
+ satellite:{n:"Satellite",u:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",a:"Esri, Maxar, Earthstar Geographics",nz:18,
+   over:"https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"},
+ topo:{n:"Topo",u:"https://tile.opentopomap.org/{z}/{x}/{y}.png",a:"&copy; OpenTopoMap (CC-BY-SA), OpenStreetMap",nz:17}};
+const layerKey=()=>{const k=localStorage.getItem("b5k-layer");return LAYERS[k]?k:"streets"};
+function setLayer(map,L,key){
+  if(map._b5k)map.removeLayer(map._b5k);
+  const d=LAYERS[key],g=L.layerGroup([L.tileLayer(d.u,{maxNativeZoom:d.nz,maxZoom:20,attribution:d.a})]);
+  if(d.over)g.addLayer(L.tileLayer(d.over,{maxNativeZoom:18,maxZoom:20,opacity:.9}));
+  g.addTo(map);map._b5k=g;
+}
+const tiles=L=>{const d=LAYERS[layerKey()],g=L.layerGroup([L.tileLayer(d.u,{maxNativeZoom:d.nz,maxZoom:20,attribution:d.a})]);
+  if(d.over)g.addLayer(L.tileLayer(d.over,{maxNativeZoom:18,maxZoom:20,opacity:.9}));return g};
+
+// ---------- Geometry ----------
+const llMi=(a,b)=>hav({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]});
+const lineMi=pts=>{let d=0;for(let i=1;i<pts.length;i++)d+=llMi(pts[i-1],pts[i]);return d};
+function encN(v){v=v<0?~(v<<1):v<<1;let s="";while(v>=0x20){s+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return s+String.fromCharCode(v+63)}
+function enc(pts){let o="",pa=0,pb=0;for(const p of pts){const a=Math.round(p[0]*1e6),b=Math.round(p[1]*1e6);o+=encN(a-pa)+encN(b-pb);pa=a;pb=b}return o}
+function dec(s){const out=[];let i=0,a=0,b=0;
+  const nx=()=>{let r=0,sh=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&0x1f)<<sh;sh+=5}while(c>=0x20);return r&1?~(r>>1):r>>1};
+  while(i<s.length){a+=nx();b+=nx();out.push([a/1e6,b/1e6])}return out}
+// Metres on a flat local grid, good enough for a few miles
+function grid(pts){const la=pts[0][0]*Math.PI/180;const kx=111320*Math.cos(la),ky=110540;return p=>[(p[1]-pts[0][1])*kx,(p[0]-pts[0][0])*ky]}
+function simplify(pts,eps){
+  if(pts.length<3)return pts.slice();const g=grid(pts),P=pts.map(g);const keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;
+  const st=[[0,pts.length-1]];
+  while(st.length){const [s,e]=st.pop();let md=0,mi=-1;const [x1,y1]=P[s],[x2,y2]=P[e];const dx=x2-x1,dy=y2-y1,L2=dx*dx+dy*dy||1;
+    for(let i=s+1;i<e;i++){const t=Math.max(0,Math.min(1,((P[i][0]-x1)*dx+(P[i][1]-y1)*dy)/L2));const d=Math.hypot(P[i][0]-x1-t*dx,P[i][1]-y1-t*dy);if(d>md){md=d;mi=i}}
+    if(md>eps&&mi>0){keep[mi]=1;st.push([s,mi],[mi,e])}}
+  return pts.filter((_,i)=>keep[i]);
+}
+// Nearest point on a line: distance in metres, segment index and miles along the line
+function nearest(pt,pts,cum,from,to){
+  const g=grid([pt]);let best={d:1e9,i:from,along:0};
+  for(let i=Math.max(0,from);i<Math.min(pts.length-1,to);i++){const a=g(pts[i]),b=g(pts[i+1]);const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1;
+    const t=Math.max(0,Math.min(1,(-a[0]*dx-a[1]*dy)/L2));const d=Math.hypot(a[0]+t*dx,a[1]+t*dy);
+    if(d<best.d)best={d,i,along:cum[i]+t*(cum[i+1]-cum[i])}}
+  return best;
+}
+const cumMi=pts=>{const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+llMi(pts[i-1],pts[i]));return c};
+function sampleProfile(pts,n){const c=cumMi(pts),tot=c[c.length-1];if(!tot)return pts.slice(0,1);const out=[];let j=0;
+  for(let k=0;k<n;k++){const t=tot*k/(n-1);while(j<c.length-2&&c[j+1]<t)j++;const f=(t-c[j])/((c[j+1]-c[j])||1);
+    out.push([pts[j][0]+(pts[j+1][0]-pts[j][0])*f,pts[j][1]+(pts[j+1][1]-pts[j][1])*f])}return out}
+
+// ---------- Snapping service (Valhalla on the FOSSGIS servers: at most 1 request a second) ----------
+const VH="https://valhalla1.openstreetmap.de/";
+let vq=Promise.resolve(),vLast=0;
+function vh(ep,body){
+  const run=async()=>{const w=vLast+1100-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));vLast=Date.now();
+    const r=await fetch(VH+ep+"?json="+encodeURIComponent(JSON.stringify(body)));if(!r.ok)throw new Error("snap "+r.status);return r.json()};
+  const p=vq.then(run,run);vq=p.catch(()=>{});return p;
+}
+const shapeOf=j=>j&&j.trip&&j.trip.legs?j.trip.legs.flatMap((l,i)=>{const d=dec(l.shape);return i?d.slice(1):d}):null;
+const routeLeg=(a,b)=>vh("route",{locations:[{lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}],costing:"pedestrian",directions_type:"none"}).then(shapeOf);
+const traceLeg=pts=>vh("trace_route",{encoded_polyline:enc(pts),costing:"pedestrian",shape_match:"map_snap",directions_type:"none"}).then(shapeOf);
+function climbOf(pts){
+  const s=sampleProfile(pts,Math.min(120,Math.max(10,Math.round(lineMi(pts)*1609/25))));
+  return vh("height",{encoded_polyline:enc(s),range:false}).then(j=>{const h=(j.height||[]).filter(x=>x!=null&&x>-500);
+    let up=0,lvl=h[0];for(const x of h){if(x-lvl>=2){up+=x-lvl;lvl=x}else if(lvl-x>=2)lvl=x}
+    return {gain:Math.round(up),prof:sampleArr(h,60)}});
+}
+const sampleArr=(a,n)=>a.length<=n?a.map(Math.round):Array.from({length:n},(_,i)=>Math.round(a[Math.round(i*(a.length-1)/(n-1))]));
+function elevSVG(prof,label){
+  if(!prof||prof.length<2)return "";const mn=Math.min(...prof),mx=Math.max(...prof),rg=Math.max(10,mx-mn);
+  const pts=prof.map((h,i)=>`${(i/(prof.length-1)*300).toFixed(1)},${(56-(h-mn)/rg*50).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 300 60" preserveAspectRatio="none" style="width:100%;height:60px;display:block"><polygon points="0,60 ${pts} 300,60" fill="rgba(214,242,75,.18)"/><polyline points="${pts}" fill="none" stroke="#d6f24b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+  <div class="soft" style="font-size:13px;display:flex;justify-content:space-between"><span>${esc(label||"")}</span><span>${Math.round(mn)} to ${Math.round(mx)} m high</span></div>`;
+}
+
+// ---------- Saved routes ----------
+const routesList=()=>(DB.routes||[]).filter(r=>!(DB.goneR||{})[r.id]);
+const routeById=id=>routesList().find(r=>r.id===id);
+const routePts=r=>dec(r.line);
+function saveRoute(r){DB.routes=(DB.routes||[]).filter(x=>x.id!==r.id);r.updated=Date.now();DB.routes.unshift(r);save()}
+function deleteRoute(id){DB.goneR={...(DB.goneR||{}),[id]:Date.now()};DB.routes=(DB.routes||[]).filter(x=>x.id!==id);save()}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// Rough total distance of a session, walks included (walking about 20 min a mile)
+function sessionMiles(steps){let m=0;for(const s of steps){if(s.type==="free")continue;if(s.mi)m+=s.mi;else if(s.type==="run")m+=s.sec/60/DB.pace;else m+=s.sec/60/20}return m}
+
+// ---------- Route planner ----------
+let P=null,pmap=null,pl={};
+function openPlanner(opts){
+  P={opts,R:{start:null,segs:[]},undo:[],redo:[],snap:localStorage.getItem("b5k-snap")!=="off",mode:"draw",busy:0,chain:Promise.resolve(),dirty:false,elev:null,name:opts.edit?opts.edit.name:""};
+  if(opts.edit){const pts=routePts(opts.edit);P.R={start:pts[0],segs:[pts]}}
+  $("planner").classList.add("open");pMenu(null);
+  $("pHint").style.display=opts.edit||localStorage.getItem("b5k-drew")?"none":"block";
+  $("pSnap").classList.toggle("on",P.snap);$("pSnap").textContent=P.snap?"Snap on":"Snap off";
+  setMode("draw");
+  leaflet().then(L=>{
+    if(!pmap){pmap=L.map("pmap",{zoomControl:false,zoomSnap:0,zoomDelta:.5});setLayer(pmap,L,layerKey());
+      pl.out=L.polyline([],{color:"#fff",weight:10,opacity:.9}).addTo(pmap);pl.line=L.polyline([],{color:"#ff5a36",weight:6}).addTo(pmap);
+      pl.tmp=L.polyline([],{color:"#d6f24b",weight:4,dashArray:"6 8"}).addTo(pmap);pl.marks=L.layerGroup().addTo(pmap);
+      pl.me=L.circleMarker([0,0],{radius:7,color:"#fff",weight:3,fillColor:"#2f80ff",fillOpacity:1});
+      pmap.on("click",e=>{if(P&&P.mode==="move")addPoint([e.latlng.lat,e.latlng.lng])});
+      bindDraw(L);
+    }
+    setMode(P.mode);
+    setTimeout(()=>{pmap.invalidateSize();
+      if(opts.edit){pmap.fitBounds(L.polyline(routePts(opts.edit)).getBounds(),{padding:[40,40]})}
+      else{const last=DB.lastPos||[51.996,-0.758];pmap.setView(last,16);locate(true)}
+      pDraw()},60);
+  }).catch(()=>toast("The map needs internet."));
+}
+function locate(quiet){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];DB.lastPos=[+ll[0].toFixed(4),+ll[1].toFixed(4)];store();
+    if(!pmap)return;pl.me.setLatLng(ll).addTo(pmap);if(!quiet||!P.R.start)pmap.setView(ll,Math.max(pmap.getZoom(),16))},()=>{if(!quiet)toast("Couldn't find you. Check location is on.")},{enableHighAccuracy:true,timeout:8000});
+}
+const full=()=>P.R.start?[P.R.start,...P.R.segs.flatMap(s=>s.slice(1))]:[];
+const lastPt=()=>{const s=P.R.segs[P.R.segs.length-1];return s?s[s.length-1]:P.R.start};
+function snapshot(){P.undo.push(JSON.stringify(P.R));if(P.undo.length>80)P.undo.shift();P.redo=[];P.dirty=true}
+function busy(n){P.busy+=n;$("pBusy").style.display=P.busy>0?"block":"none"}
+function queue(fn){P.chain=P.chain.then(fn).catch(e=>{console.warn(e)});return P.chain}
+function toast(t){const el=$("pToast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),3200)}
+function addPoint(ll){
+  localStorage.setItem("b5k-drew","1");$("pHint").style.display="none";
+  queue(async()=>{
+    if(!P.R.start){snapshot();P.R.start=ll;pDraw();return}
+    const end=lastPt();let seg=null;
+    if(P.snap){busy(1);try{const leg=await routeLeg(end,ll);if(leg&&leg.length>1)seg=[end,...leg]}catch(e){}busy(-1);if(!seg)toast("Couldn't snap that bit, so it's a straight line.")}
+    snapshot();P.R.segs.push(seg||[end,ll]);pDraw();
+  });
+}
+function addStroke(lls){
+  localStorage.setItem("b5k-drew","1");$("pHint").style.display="none";
+  queue(async()=>{
+    let pts=lls.filter((p,i)=>!i||llMi(lls[i-1],p)*1609>=4);if(pts.length<2)return;
+    pts=simplify(pts,4);let e=4;while(pts.length>250){e*=1.6;pts=simplify(pts,e)}
+    const first=!P.R.start;const start=first?pts[0]:lastPt();
+    // Carry on from the end of the route; join up first if you started drawing somewhere else
+    let seg=[start];
+    if(!first&&llMi(start,pts[0])*1609>40){let link=null;if(P.snap){busy(1);try{link=await routeLeg(start,pts[0])}catch(x){}busy(-1)}seg.push(...(link&&link.length>1?link:[pts[0]]))}
+    let body=null;
+    if(P.snap){busy(1);try{const tr=await traceLeg([seg[seg.length-1],...pts]);if(tr&&tr.length>1)body=tr}catch(x){}busy(-1);if(!body)toast("Couldn't snap that bit, so it follows your finger.")}
+    seg.push(...(body||pts));
+    snapshot();if(first)P.R.start=seg[0];P.R.segs.push(seg);pDraw();
+  });
+}
+function pDraw(){
+  if(!pmap||!window.L)return;const pts=full();
+  pl.line.setLatLngs(pts);pl.out.setLatLngs(pts);pl.marks.clearLayers();
+  if(pts.length){
+    L.circleMarker(pts[0],{radius:9,color:"#fff",weight:3,fillColor:"#2ecc71",fillOpacity:1}).addTo(pl.marks);
+    if(pts.length>1)L.circleMarker(pts[pts.length-1],{radius:9,color:"#fff",weight:3,fillColor:"#111",fillOpacity:1}).addTo(pl.marks);
+    const c=cumMi(pts);let m=1;
+    for(let i=1;i<pts.length&&m<50;i++)while(c[i]>=m){const f=(m-c[i-1])/((c[i]-c[i-1])||1);const p=[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f];
+      L.marker(p,{icon:L.divIcon({className:"mile",html:String(m),iconSize:[24,24]}),interactive:false}).addTo(pl.marks);m++}
+  }
+  const d=lineMi(pts);$("pDist").textContent=d.toFixed(2);
+  const t=P.opts.target;if(t){const ok=Math.abs(d-t)/t<=.1;$("pTarget").textContent=`Aim for about ${t.toFixed(1)} mi`;$("pTarget").className="ptarget"+(ok?" ok":"")}else $("pTarget").textContent="";
+  $("pUndo").disabled=!P.undo.length;$("pRedo").disabled=!P.redo.length;
+  P.elev=null;$("pClimb").textContent="";$("pElev").innerHTML="";
+  clearTimeout(pDraw.t);if(pts.length>1)pDraw.t=setTimeout(()=>{const key=enc(pts);climbOf(pts).then(r=>{if(!P||enc(full())!==key)return;P.elev=r;$("pClimb").textContent=r.gain+" m climb";$("pElev").innerHTML=elevSVG(r.prof)}).catch(()=>{})},1600);
+}
+function setMode(m){P.mode=m;$("pDraw").style.pointerEvents=m==="draw"?"auto":"none";$("pMode").textContent=m==="draw"?"Draw":"Move";$("pMode").classList.toggle("on",m==="draw");
+  if(pmap){m==="move"?pmap.dragging.enable():pmap.dragging.disable()}}
+// One finger draws (or taps to add a point), two fingers move and zoom
+function bindDraw(L){
+  const el=$("pDraw"),ptrs=new Map();let stroke=null,gest=null,ignore=false;
+  const cp=e=>{const r=el.getBoundingClientRect();return L.point(e.clientX-r.left,e.clientY-r.top)};
+  const startG=()=>{const [a,b]=[...ptrs.values()];const mid=a.add(b).divideBy(2);gest={mid0:mid,d0:Math.max(10,a.distanceTo(b)),z0:pmap.getZoom(),ll0:pmap.containerPointToLatLng(mid)}};
+  el.addEventListener("pointerdown",e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}ptrs.set(e.pointerId,cp(e));
+    if(ptrs.size===1&&!ignore){stroke={pts:[cp(e)],t:Date.now(),moved:0}}
+    else if(ptrs.size===2){stroke=null;pl.tmp.setLatLngs([]);ignore=true;startG()}});
+  el.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=cp(e);ptrs.set(e.pointerId,p);
+    if(gest&&ptrs.size>=2){const [a,b]=[...ptrs.values()];const mid=a.add(b).divideBy(2);const z=Math.max(3,Math.min(20,gest.z0+Math.log2(a.distanceTo(b)/gest.d0)));
+      const c=pmap.project(gest.ll0,z).subtract(mid).add(pmap.getSize().divideBy(2));pmap.setView(pmap.unproject(c,z),z,{animate:false})}
+    else if(stroke){const l=stroke.pts[stroke.pts.length-1];const d=l.distanceTo(p);if(d>=3){stroke.moved+=d;stroke.pts.push(p);
+      const lls=stroke.pts.map(q=>pmap.containerPointToLatLng(q));const end=P.R.start?lastPt():null;pl.tmp.setLatLngs(end&&lls.length?[end,...lls]:lls)}}});
+  const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);
+    if(gest){if(ptrs.size<2)gest=null}
+    else if(stroke){const s=stroke;stroke=null;pl.tmp.setLatLngs([]);
+      const lls=s.pts.map(q=>{const l=pmap.containerPointToLatLng(q);return [l.lat,l.lng]});
+      if(s.moved<12&&Date.now()-s.t<500)addPoint(lls[0]);else if(lls.length>1)addStroke(lls)}
+    if(ptrs.size===0)ignore=false};
+  el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+  el.addEventListener("wheel",e=>{e.preventDefault();pmap.setZoomAround(cp(e),pmap.getZoom()-Math.sign(e.deltaY)*.5,{animate:false})},{passive:false});
+}
+function pUndo(){if(!P.undo.length)return;P.redo.push(JSON.stringify(P.R));P.R=JSON.parse(P.undo.pop());pDraw()}
+function pRedo(){if(!P.redo.length)return;P.undo.push(JSON.stringify(P.R));P.R=JSON.parse(P.redo.pop());pDraw()}
+function pMenu(kind){
+  const m=$("pMenu");if(!kind){m.classList.remove("open");return}
+  let h="";
+  if(kind==="more")h=`<b>Route tools</b><button data-pa="loop">Loop back to start</button><button data-pa="outback">Out and back</button><button data-pa="reverse">Reverse direction</button><button data-pa="clear">Clear and start again</button>`;
+  else if(kind==="layers")h=`<b>Map type</b>`+Object.entries(LAYERS).map(([k,v])=>`<button data-layer="${k}" class="${layerKey()===k?"on":""}">${v.n}</button>`).join("");
+  else if(kind==="search")h=`<b>Find a place</b><input id="pQ" placeholder="Park, street or postcode" enterkeyhint="search"><button data-pa="find" class="on">Search</button><div id="pRes"></div>`;
+  else if(kind==="save"){const n=routesList().length+1;h=`<b>Save route</b><input id="pName" value="${esc(P.name||"Route "+n)}" maxlength="40"><div class="soft" style="font-size:14px">${$("pDist").textContent} mi${P.elev?", "+P.elev.gain+" m climb":""}</div><button data-pa="dosave" class="on">Save route</button>`}
+  else if(kind==="leave")h=`<b>Leave without saving?</b><button data-pa="leave">Leave</button><button data-pa="stay" class="on">Keep planning</button>`;
+  m.innerHTML=h+(kind==="leave"?"":`<button data-pa="close" class="ghost">Close</button>`);m.classList.add("open");
+  if(kind==="search")setTimeout(()=>$("pQ").focus(),50);
+}
+function pAction(a){
+  const pts=full();
+  if(a==="close"||a==="stay")return pMenu(null);
+  if(a==="loop"){pMenu(null);if(pts.length<2)return toast("Draw a route first.");addPoint(P.R.start);return}
+  if(a==="outback"){pMenu(null);if(pts.length<2)return toast("Draw a route first.");snapshot();P.R.segs.push(pts.slice().reverse());pDraw();return}
+  if(a==="reverse"){pMenu(null);if(pts.length<2)return;snapshot();const r=pts.slice().reverse();P.R={start:r[0],segs:[r]};pDraw();return}
+  if(a==="clear"){pMenu(null);snapshot();P.R={start:null,segs:[]};pDraw();return}
+  if(a==="find"){const q=$("pQ").value.trim();if(!q)return;$("pRes").innerHTML=`<div class="soft">Searching</div>`;
+    const c=pmap.getCenter();fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(q)}&viewbox=${c.lng-.3},${c.lat+.2},${c.lng+.3},${c.lat-.2}`)
+      .then(r=>r.json()).then(list=>{$("pRes").innerHTML=list.length?list.map(x=>`<button data-go="${+x.lat},${+x.lon}">${esc(x.display_name.split(",").slice(0,3).join(","))}</button>`).join(""):`<div class="soft">Nothing found</div>`})
+      .catch(()=>{$("pRes").innerHTML=`<div class="soft">Search needs internet</div>`});return}
+  if(a==="dosave"){if(pts.length<2)return toast("Draw a route first.");
+    const old=P.opts.edit;const r={id:old?old.id:newId(),name:($("pName").value.trim()||"My route").slice(0,40),line:enc(simplify(pts,1.5)),dist:+lineMi(pts).toFixed(2),
+      gain:P.elev?P.elev.gain:(old&&old.line===enc(simplify(pts,1.5))?old.gain:null),prof:P.elev?P.elev.prof:null,created:old?old.created:Date.now()};
+    saveRoute(r);const cb=P.opts.onSave;closePlanner();
+    if(r.gain==null)climbOf(routePts(r)).then(x=>{const cur=routeById(r.id);if(cur){cur.gain=x.gain;cur.prof=x.prof;cur.updated=Date.now();save();if(tab==="routes")render()}}).catch(()=>{});
+    if(cb)cb(r);else{tab="routes";render();openRoute(r.id)}return}
+  if(a==="leave"){const cb=P.opts.onCancel;closePlanner();if(cb)cb();return}
+}
+function closePlanner(){$("planner").classList.remove("open");pMenu(null);P=null}
+function plannerBack(){if(P.dirty&&full().length>1)pMenu("leave");else pAction("leave")}
+
+// ---------- Routes tab ----------
+function routesView(){
+  const list=routesList();
+  let h=`<h1>Routes</h1><p class="soft" style="margin:0">Draw a route with your finger. It snaps to paths and roads.</p><button class="primary" id="newRoute">Plan a new route</button>`;
+  if(!list.length)h+=`<p class="soft" style="margin-top:16px">No routes yet. Your saved routes show here, and you can pick one before any run.</p>`;
+  else h+=`<h2>Saved routes</h2>`+list.map(r=>`<button class="runbtn" data-route="${esc(r.id)}"><span><span class="t">${esc(r.name)}</span><br><span class="s">${esc(f2(r.dist))} mi${r.gain!=null?" · "+esc(r.gain)+" m climb":""}</span></span><span class="chip">Open</span></button>`).join("");
+  h+=`<label class="filebtn">Import a GPX file<input type="file" id="gpxIn" accept=".gpx,application/gpx+xml" hidden></label><p class="soft" id="gpxMsg" style="font-size:14px"></p>`;
+  return h;
+}
+function openRoute(id){
+  const r=routeById(id);if(!r)return;const nx=nextRun();
+  $("sheetBody").innerHTML=`<div class="tag">ROUTE</div><h1>${esc(r.name)}</h1><div class="soft">${esc(f2(r.dist))} mi${r.gain!=null?" · "+esc(r.gain)+" m climb":""}</div>
+  <div id="hmap"></div>${elevSVG(r.prof)}
+  <div id="rAct"><button class="primary" data-runroute="${esc(r.id)}">Run this route</button>
+  <div class="row" style="margin-top:10px"><button data-editroute="${esc(r.id)}">Edit</button><button data-gpx="${esc(r.id)}">Export GPX</button><button data-delroute="${esc(r.id)}" style="color:#ff8a73">Delete</button></div></div>
+  <button data-close style="width:100%;margin-top:10px">Close</button>`;
+  $("sheet").classList.add("open");
+  leaflet().then(L=>{const el=$("hmap");if(!el)return;const m=L.map(el,{zoomControl:false});tiles(L).addTo(m);const pts=routePts(r);
+    L.polyline(pts,{color:"#fff",weight:9}).addTo(m);const pl2=L.polyline(pts,{color:"#ff5a36",weight:5}).addTo(m);
+    L.circleMarker(pts[0],{radius:7,color:"#fff",weight:3,fillColor:"#2ecc71",fillOpacity:1}).addTo(m);m.fitBounds(pl2.getBounds(),{padding:[20,20]})}).catch(()=>{});
+}
+function runRouteMenu(id){
+  const r=routeById(id),nx=nextRun();
+  $("rAct").innerHTML=`<b>Which run?</b>${nx?`<button class="runbtn next" data-runwith="plan" data-rid="${esc(id)}"><span><span class="t">Next plan run: ${esc(nx.type)}</span><br><span class="s">Week ${nx.w}, Run ${nx.n} · about ${f2(sessionMiles(buildSteps(nx.raw)))} mi with walks</span></span><span class="chip">Go</span></button>`:""}
+  <button class="runbtn" data-runwith="free" data-rid="${esc(id)}"><span><span class="t">Just run</span><br><span class="s">Timer and GPS, no steps</span></span><span class="chip">Go</span></button>
+  <button class="runbtn" data-runwith="custom" data-rid="${esc(id)}"><span><span class="t">My custom intervals</span><br><span class="s">The ones you set up last</span></span><span class="chip">Go</span></button>`;
+}
+function exportGPX(id){
+  const r=routeById(id);if(!r)return;
+  const x=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Back to 5K" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(r.name)}</name><trkseg>\n`+routePts(r).map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"/>`).join("\n")+`\n</trkseg></trk></gpx>`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([x],{type:"application/gpx+xml"}));a.download=r.name.replace(/[^\w ]+/g,"").trim().replace(/ +/g,"-")+".gpx";document.body.appendChild(a);a.click();a.remove();
+}
+function importGPX(file){
+  const rd=new FileReader();rd.onload=()=>{try{const doc=new DOMParser().parseFromString(rd.result,"application/xml");
+    let n=[...doc.getElementsByTagName("trkpt")];if(!n.length)n=[...doc.getElementsByTagName("rtept")];
+    const pts=n.map(e=>[+e.getAttribute("lat"),+e.getAttribute("lon")]).filter(p=>isFinite(p[0])&&isFinite(p[1]));
+    if(pts.length<2)throw 0;const nm=(doc.getElementsByTagName("name")[0]||{}).textContent||file.name.replace(/\.gpx$/i,"");
+    const r={id:newId(),name:nm.trim().slice(0,40)||"Imported route",line:enc(simplify(pts,1.5)),dist:+lineMi(pts).toFixed(2),gain:null,prof:null,created:Date.now()};
+    saveRoute(r);render();openRoute(r.id);
+    climbOf(pts).then(x=>{const cur=routeById(r.id);if(cur){cur.gain=x.gain;cur.prof=x.prof;cur.updated=Date.now();save();render()}}).catch(()=>{});
+  }catch(e){$("gpxMsg").textContent="That file didn't have a route in it."}};rd.readAsText(file);
+}
+// Before a run: pick a saved route, plan a new one, or go without
+function pickRoute(o){
+  const target=sessionMiles(o.steps),list=routesList().slice();
+  list.sort((a,b)=>Math.abs(a.dist-target)-Math.abs(b.dist-target));
+  const fit=r=>target>0&&Math.abs(r.dist-target)/target<=.15;
+  $("sheetBody").innerHTML=`<div class="tag">${esc(o.title.toUpperCase())}</div><h1>Pick a route</h1>
+  ${target>0?`<p class="soft" style="margin:0">This run covers about <b>${f2(target)} mi</b> with the walks.</p>`:""}
+  ${list.map(r=>`<button class="runbtn${fit(r)?" next":""}" data-pickroute="${esc(r.id)}"><span><span class="t">${esc(r.name)}</span><br><span class="s">${esc(f2(r.dist))} mi${fit(r)?" · good fit":""}</span></span><span class="chip">Use</span></button>`).join("")}
+  <button class="primary" data-pickroute="new">Plan a new route</button>
+  <button data-pickroute="none" style="width:100%;margin-top:10px">No route, just go</button>
+  <button data-close style="width:100%;margin-top:10px" class="textbtn">Cancel</button>`;
+  $("sheet").classList.add("open");pickRoute.o=o;
+}
+function pickRouteChoice(v){
+  const o=pickRoute.o;if(!o)return;
+  if(v==="none"){o.route=null;launchNow(o)}
+  else if(v==="new"){closeSheet();openPlanner({target:sessionMiles(o.steps)||null,onSave:r=>{o.route=r;launchNow(o)},onCancel:()=>pickRoute(o)})}
+  else{o.route=routeById(v)||null;launchNow(o)}
+}
+// During a run: follow the route, say when you go off it
+function routeFollow(pt){
+  if(!S||!S.rpts)return;const n=S.rpts.length;
+  let w=nearest(pt,S.rpts,S.rcum,S.rIdx-5,S.rIdx+80);
+  if(w.d>40){const g=nearest(pt,S.rpts,S.rcum,0,n);if(g.d<25)w=g}
+  if(w.d<=40){S.rIdx=w.i;S.rProg=Math.max(S.rProg,w.along);S.offN=0;if(S.offSaid&&w.d<30){S.offSaid=false;say("Back on your route.")}}
+  else{S.offN++;if(S.offN>=4&&!S.offSaid){S.offSaid=true;say("You've gone off your route.");buzz([200,100,200,100,200])}}
+  const rb=$("mRoute");rb.style.display="block";rb.className="routebar"+(S.offSaid?" off":"");
+  rb.textContent=S.offSaid?"Off route":`Route ${S.rProg.toFixed(2)} of ${S.rcum[n-1].toFixed(2)} mi`;
 }
 
 // ---------- Events ----------
@@ -764,6 +1100,30 @@ document.addEventListener("click",ev=>{
   else if(b.dataset.del)deleteHist(+b.dataset.del);
   else if(b.id==="cancelBtn"||b.id==="cancelPre")cancelRun();
   else if(b.id==="obBtn")openOb();
+  else if(b.id==="newRoute")openPlanner({});
+  else if(b.dataset.route)openRoute(b.dataset.route);
+  else if(b.dataset.runroute)runRouteMenu(b.dataset.runroute);
+  else if(b.dataset.runwith){const rt=routeById(b.dataset.rid);const w=b.dataset.runwith;closeSheet();
+    if(w==="plan"){const nx=nextRun();if(nx)start(nx.key,rt||null)}else startCustom(w==="free",rt||null)}
+  else if(b.dataset.editroute){const r=routeById(b.dataset.editroute);closeSheet();if(r)openPlanner({edit:r})}
+  else if(b.dataset.gpx)exportGPX(b.dataset.gpx);
+  else if(b.dataset.delroute){$("rAct").innerHTML=`<p style="margin:8px 0">Delete this route for good?</p><div class="row"><button data-close>Keep it</button><button data-delyes="${esc(b.dataset.delroute)}" style="background:var(--red);color:#fff">Yes, delete</button></div>`}
+  else if(b.dataset.delyes){deleteRoute(b.dataset.delyes);closeSheet();render()}
+  else if(b.dataset.pickroute)pickRouteChoice(b.dataset.pickroute);
+  else if(b.id==="pBack")plannerBack();
+  else if(b.id==="pSave")pMenu("save");
+  else if(b.id==="pUndo")pUndo();
+  else if(b.id==="pRedo")pRedo();
+  else if(b.id==="pSnap"){P.snap=!P.snap;localStorage.setItem("b5k-snap",P.snap?"on":"off");b.classList.toggle("on",P.snap);b.textContent=P.snap?"Snap on":"Snap off";toast(P.snap?"Snap on: your line follows paths and roads.":"Snap off: your line goes exactly where you draw.")}
+  else if(b.id==="pMode"){setMode(P.mode==="draw"?"move":"draw");toast(P.mode==="draw"?"Draw: one finger draws, two fingers move.":"Move: drag the map. Tap to add a point.")}
+  else if(b.id==="pMore")pMenu("more");
+  else if(b.id==="pLayers")pMenu("layers");
+  else if(b.id==="pFind")pMenu("search");
+  else if(b.id==="pLocate")locate(false);
+  else if(b.dataset.pa)pAction(b.dataset.pa);
+  else if(b.dataset.layer){localStorage.setItem("b5k-layer",b.dataset.layer);if(pmap)setLayer(pmap,L,b.dataset.layer);pMenu("layers")}
+  else if(b.dataset.go){const [la,lo]=b.dataset.go.split(",").map(Number);pmap.setView([la,lo],16);pMenu(null)}
+  else if(b.id==="rLayer"){const ks=Object.keys(LAYERS);const k=ks[(ks.indexOf(layerKey())+1)%ks.length];localStorage.setItem("b5k-layer",k);if(rmap)setLayer(rmap,L,k);b.textContent=LAYERS[k].n}
   else if(b.id==="syncSetup")openSyncSetup();
   else if(b.id==="syncPaste"){const typed=$("syncKey").value.trim();if(typed){syncConnect(typed,b);return}
     (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{t=(t||"").trim();$("syncKey").value=t;syncConnect(t,b)})
@@ -801,6 +1161,8 @@ document.addEventListener("click",ev=>{
   else if(b.id==="doImp"){try{const d=JSON.parse($("impTxt").value);if(!d||typeof d.done!=="object"||!Array.isArray(d.history))throw 0;
     DB=merge(DB,d);save();render();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That backup did not look right."}}
 });
+document.addEventListener("change",e=>{if(e.target.id==="gpxIn"&&e.target.files[0])importGPX(e.target.files[0])});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="pQ")pAction("find")});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 window.addEventListener("beforeunload",e=>{if(S){e.preventDefault();e.returnValue=""}});
 render();
